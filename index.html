@@ -1,0 +1,1241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marvel Champions Online — Tabletop Prototype 0.32</title>
+<style>
+:root{color-scheme:dark;--bg:#0c111a;--panel:#151d29;--panel2:#1b2635;--line:#2b394b;--text:#edf2f7;--muted:#98a6b8;--gold:#d8ad58;--blue:#6b9fd3;--green:#6eb58d;--red:#c8757c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1d2a3b 0,#0c111a 60%);font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);min-height:100vh}
+header{height:62px;padding:0 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#101722e8;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px}.mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#e9c777,#9d712a);display:grid;place-items:center;color:#171717;font-weight:950}
+h1{font-size:15px;letter-spacing:.7px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-top:2px}.room{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:6px 10px}
+main{height:calc(100vh - 62px);min-height:600px;padding:12px;display:grid;grid-template-columns:minmax(210px,250px) minmax(360px,1fr) minmax(225px,285px);gap:12px;max-width:1800px;margin:auto}
+.column{min-height:0;display:flex;flex-direction:column;gap:10px}.panel{background:linear-gradient(180deg,#182231,#141c28);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.7px;font-weight:800;color:#dce5ef}
+.panel-body{padding:10px}.muted{color:var(--muted)}.small{font-size:10px;color:var(--muted)}
+.players{flex:0 0 auto}#friendConnection{visibility:hidden}.player-tile{padding:8px;border-bottom:1px solid #263343;cursor:pointer;transition:.15s}.player-tile:last-child{border:0}.player-tile.selected{background:#243247;box-shadow:inset 3px 0 var(--gold)}
+.player-top{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:750;margin-bottom:6px}.player-top .you{color:var(--gold)}
+.thumb{width:100%;aspect-ratio:16/9;height:auto;min-height:72px;background:#080d14;border:1px solid #334255;border-radius:7px;display:grid;place-items:center;position:relative;overflow:hidden}
+.thumb video{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#05090f;display:none}.thumb-placeholder{font-size:10px;color:#8796a8;text-align:center;padding:8px}
+.healthline{display:flex;align-items:center;justify-content:space-between;margin-top:6px}.health-number{font-size:20px;font-weight:850;font-variant-numeric:tabular-nums}.health-controls{display:flex;gap:4px}.mini-btn{padding:3px 8px;min-width:25px;border-radius:6px;font-size:12px}
+button{border:1px solid #35465b;background:#26364a;color:var(--text);padding:7px 10px;border-radius:7px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.13)}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:linear-gradient(145deg,#e5c16e,#b88939);color:#171717;border:0}.quiet{background:#182333}.danger{color:#e6a0a5}
+.lookup{flex:1;display:flex;flex-direction:column;min-height:180px}.lookup .panel-body{display:flex;flex-direction:column;min-height:0;flex:1}.search-row{display:flex;gap:5px}.search-row input,.inline-input{width:100%;min-width:0;background:#0d1520;border:1px solid #344356;border-radius:7px;color:var(--text);padding:8px;font:inherit;font-size:11px}
+.search-row button{white-space:nowrap}.search-status{font-size:10px;color:var(--muted);padding:6px 0;min-height:20px}
+.results{overflow:auto;min-height:70px;max-height:190px;display:grid;gap:5px}.result{display:flex;align-items:center;gap:8px;text-align:left;padding:6px;background:#101925}.result img{width:30px;height:42px;object-fit:contain;background:#080d14;border-radius:3px}.result-visual{display:block;flex:0 0 30px;width:30px;height:42px;overflow:hidden}.result span{min-width:0}.result strong{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.result small{display:block;font-size:9px;color:var(--muted)}
+.search-wrap{position:relative;flex:1;min-width:0}.results.autocomplete{position:relative;left:auto;right:auto;top:auto;z-index:2;width:100%;max-height:min(32vh,260px);min-height:0;margin-top:5px;padding:5px;background:#111a26;border:1px solid #40536a;border-radius:8px;box-shadow:inset 0 1px 3px #0008;display:none;overflow-y:auto;overflow-x:hidden;align-content:start;grid-auto-rows:minmax(46px,auto);scrollbar-width:thin;scrollbar-color:#43536a transparent}.results.autocomplete.open{display:grid}.results.autocomplete .result{min-height:46px;width:100%;padding:7px 8px;gap:9px;border-radius:6px}.results.autocomplete .result-visual{flex-basis:30px;width:30px;height:42px}.results.autocomplete .result img{width:25px;height:35px}.results.autocomplete .result strong{font-size:10px;line-height:1.25}.results.autocomplete .result small{font-size:8px;line-height:1.25;margin-top:2px}
+.current-card{display:none;align-items:center;gap:9px;background:#101925;border:1px solid #3a4b61;border-radius:8px;padding:7px;margin-top:5px;position:relative;z-index:2}
+.current-card img{width:62px;height:88px;object-fit:contain;transition:transform .18s ease;transform-origin:top left;border-radius:4px}
+.current-card img:hover{transform:scale(1.8);box-shadow:0 12px 35px #000b;z-index:10}
+.current-card strong{display:block;font-size:11px}.current-card small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+.history-wrap{border-top:1px solid var(--line);margin-top:8px;padding-top:7px;min-height:0;display:flex;flex-direction:column;flex:1}.history-title{font-size:9px;letter-spacing:.8px;color:var(--muted);font-weight:800;margin-bottom:8px}.history{overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:12px;align-content:stretch;min-height:0;padding:2px 3px 10px 0;scrollbar-width:thin;scrollbar-color:#43536a transparent}.history-item{background:#101925;border:1px solid #2b394b;border-radius:8px;padding:7px;min-width:0;width:100%;flex:0 0 auto}.history-item .history-visual{width:100%}.history-item .history-visual img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:top center;border-radius:4px}.history-item .history-copy{display:block;padding:5px 2px 1px;color:#c9d3df}.history-item .history-copy strong{display:block;font-size:10px;white-space:normal;overflow-wrap:anywhere}.history-item .history-copy small{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+.custom-card{width:100%;min-height:190px;aspect-ratio:5/7;display:flex;flex-direction:column;gap:7px;padding:10px;border:2px solid #9b7a43;border-radius:8px;background:linear-gradient(155deg,#263c56,#101a29 72%);color:#f1f4f8;box-shadow:0 3px 10px #0008;overflow:hidden}
+.custom-card .cc-top{display:flex;justify-content:space-between;gap:6px;align-items:start;border-bottom:1px solid #9eacbd;padding-bottom:6px}
+.custom-card .cc-name{font-size:14px;font-weight:900;line-height:1.15;text-transform:uppercase}
+.custom-card .cc-stage{font-size:9px;color:#f2d28b;font-weight:800;text-align:right}
+.custom-card .cc-sub{font-size:9px;color:#c3cfdd}
+.custom-card .cc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.custom-card .cc-stat{background:#080f19;border:1px solid #43546a;border-radius:5px;padding:5px;text-align:center}
+.custom-card .cc-stat b{display:block;font-size:18px;color:#f3d18a}
+.custom-card .cc-stat span{font-size:8px;color:#bdc9d7;text-transform:uppercase}
+.custom-card .cc-threat-stats{display:grid;gap:4px}.custom-card .cc-threat-item{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;background:#0b1420;border:1px solid #43546a;border-radius:4px;font-size:8px}.custom-card .cc-threat-item span{color:#bdc9d7;font-weight:800}.custom-card .cc-threat-item b{color:#f3d18a;font-size:10px}
+.custom-card .cc-rules{font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;flex:1;padding-right:2px}
+.custom-card .cc-rules p{margin:0 0 10px;white-space:pre-wrap}
+.custom-card .cc-rules p:last-child{margin-bottom:0}
+.custom-card .cc-rules strong{font-weight:900;color:#ffe0a0}
+.custom-card .cc-traits{font-size:9px;color:#f0d18c;font-weight:800}
+.result .custom-card{width:30px;min-width:30px;height:42px;min-height:42px;aspect-ratio:auto;padding:2px;gap:1px;border-width:1px;border-radius:3px}
+.result .custom-card .cc-top{padding:0;border:0}.result .custom-card .cc-name{font-size:4px}.result .custom-card .cc-stage,.result .custom-card .cc-sub,.result .custom-card .cc-rules{display:none}
+.result .custom-card .cc-stats{gap:1px}.result .custom-card .cc-stat{padding:1px}.result .custom-card .cc-stat b{font-size:6px}.result .custom-card .cc-stat span{font-size:3px}
+
+.center{min-height:0}.main-feed{flex:1;display:flex;flex-direction:column;min-height:0}.feed-head{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}.feed-head strong{font-size:11px;letter-spacing:.7px}.feed-head span{font-size:10px;color:var(--muted)}
+.feed-stage{position:relative;flex:1;min-height:280px;background:#05090f;display:grid;place-items:center;overflow:hidden}.feed-stage video{width:100%;height:100%;object-fit:contain;display:none}.feed-placeholder{text-align:center;color:#8291a4;font-size:12px;padding:20px}.feed-placeholder .camera-icon{font-size:34px;margin-bottom:8px}
+.camera-menu-wrap{position:absolute;top:8px;right:8px;z-index:12}.camera-menu-button{width:32px;height:30px;padding:0;background:#101925d9;border:1px solid #ffffff55;border-radius:7px;font-size:18px}.camera-menu{display:none;position:absolute;right:0;top:35px;min-width:155px;padding:6px;background:#172231;border:1px solid #52657a;border-radius:8px;box-shadow:0 8px 24px #0009}.camera-menu.open{display:grid;gap:5px}.camera-menu button{font-size:10px;text-align:left;padding:7px 9px}.feed-overlay{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(0deg,#080d14a8,#10172245);border:0;border-top:1px solid #ffffff24;border-radius:0;padding:5px 8px;backdrop-filter:blur(2px)}
+.feed-overlay .hp{font-size:17px;font-weight:900;color:#f5d58a}.overlay-health-controls{display:flex;align-items:center;justify-content:flex-start;gap:5px}.feed-view-controls{display:flex;align-items:center;justify-content:flex-end;gap:5px}.feed-view-controls button{padding:5px 8px;background:#111a26a8;border-color:#ffffff35;font-size:10px}
+.header-actions{display:flex;align-items:center;gap:6px;margin-left:auto;margin-right:12px}.header-actions button{white-space:nowrap;padding:6px 9px;font-size:10px}.header-actions .primary{background:linear-gradient(145deg,#e5c16e,#b88939)}
+@media(max-width:760px){header{height:auto;min-height:62px;flex-wrap:wrap;padding:8px 10px;gap:7px}.header-actions{order:3;width:100%;margin:0;justify-content:flex-end}.room{margin-left:auto}}
+.game-column{overflow:auto;scrollbar-width:thin;scrollbar-color:#43536a transparent}
+.game-card{padding:10px;border-bottom:1px solid var(--line)}.game-card:last-child{border:0}#villainCard{background:transparent;border-bottom:3px solid #65758a;padding-bottom:13px;margin-bottom:2px}#villainCard .counter{margin-top:9px;border:1px solid #252525;background:#000;box-shadow:none}#mainSchemeCard{background:#26364a;border-top:1px solid #465a72;padding-top:12px}#mainSchemeCard .counter{background:#0c111a;border-color:#35465b;box-shadow:inset 0 2px 0 #1d2a3b}
+.game-card-head{display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:850;letter-spacing:.65px;color:#d9e2ec;margin-bottom:8px}
+.side-card-visual{width:100%;max-width:180px}.side-card-visual .custom-card{min-height:150px}.game-card-main{display:flex;flex-direction:column;gap:8px}.game-image[hidden],.game-empty[hidden]{display:none}.game-image{display:block;width:100%;height:auto;max-height:310px;object-fit:contain;object-position:top center;background:#080d14;border:1px solid #35465b;border-radius:7px}.game-empty{width:100%;min-height:125px;border:1px dashed #43536a;border-radius:7px;display:grid;place-items:center;text-align:center;padding:12px;color:#8291a4;font-size:10px}
+.game-info{min-width:0;width:100%}.game-name{font-size:12px;font-weight:800;margin:0 0 5px;line-height:1.25}.counter{border:1px solid #334357;background:#101925;border-radius:8px;padding:7px;margin-top:5px}.counter-top{display:flex;justify-content:space-between;align-items:center}.counter-value{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}.counter-label{font-size:10px;color:var(--muted)}.counter-buttons{display:flex;gap:5px;margin-top:6px}.counter-buttons button{flex:1;padding:7px 3px;font-size:11px}.counter-buttons button:first-child{color:#e8a3a7}.counter-buttons button:nth-child(2){color:#a4d4b3}
+.game-actions{display:flex;gap:5px;margin-top:7px}.game-actions button{flex:1;padding:7px 5px;font-size:10px}
+.side-list{display:grid;gap:10px}.side-entry{border:1px solid #2c394b;border-radius:9px;padding:8px;background:#121b27}.side-entry .game-card-main{display:flex;flex-direction:row;align-items:flex-start;gap:10px}.side-entry .side-card-visual{width:112px;max-width:112px;flex:0 0 112px}.side-card-visual .custom-card{min-height:150px}.game-card-main{gap:8px}.side-entry .game-image,.side-entry .game-empty{display:block;width:100%;height:auto;max-height:190px;object-fit:contain;object-position:top center}.side-entry .game-name{font-size:12px}.side-entry .counter{padding:7px}.side-entry .counter-value{font-size:19px}.side-entry .counter-buttons button{font-size:11px}
+.compact-counter{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;padding:5px 7px;min-height:34px}
+.compact-counter .counter-label{white-space:nowrap}
+.counter-inline{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.counter-inline button{width:27px;height:27px;min-width:27px;padding:0;display:grid;place-items:center;font-size:15px;line-height:1}
+.counter-inline button:first-child{color:#e8a3a7}.counter-inline button:last-child{color:#a4d4b3}
+.counter-inline .counter-value{min-width:24px;text-align:center;font-size:18px;line-height:1.2}
+.side-entry .compact-counter{margin-top:5px}
+.side-entry .game-card-main.side-card-layout{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.side-entry .side-card-visual{display:block;width:100%;max-width:100%;flex:0 0 auto;overflow:hidden}
+.side-entry .side-card-visual .card-art{display:block;width:100%;height:auto;max-height:260px;object-fit:contain;object-position:top center}
+.side-entry .side-card-visual{width:104px;max-width:104px;flex:0 0 104px;overflow:hidden}
+.side-entry .side-card-visual .card-art{display:block;width:100%;height:auto;max-height:148px;object-fit:contain;object-position:top center}
+.camera-menu-wrap{pointer-events:auto}
+.camera-menu-button{position:relative;z-index:2;cursor:pointer;touch-action:manipulation}
+.camera-menu{z-index:20;pointer-events:auto}
+.camera-menu.open{display:grid}
+.camera-menu button{display:block;width:100%;min-height:32px;cursor:pointer;touch-action:manipulation}.side-entry .game-card-main.side-card-layout .side-card-visual{width:100%;max-width:100%;flex-basis:auto}.side-entry .game-card-main.side-card-layout .side-card-visual .card-art{width:100%;max-height:260px;height:auto;object-fit:contain}
+
+.card-preview-backdrop{position:fixed;inset:0;background:#03070ddd;display:none;place-items:center;z-index:40;padding:18px}.card-preview{width:min(880px,96vw);max-height:94vh;display:grid;grid-template-columns:minmax(220px,390px) minmax(180px,1fr);gap:18px;align-items:center;background:#172231;border:1px solid #52657a;border-radius:14px;padding:16px;box-shadow:0 24px 90px #000d;overflow:auto}.card-preview img{display:block;width:100%;max-height:86vh;object-fit:contain;background:#080d14;border-radius:7px}.preview-copy{min-width:0}.preview-copy h2{font-size:19px;margin:0 0 8px}.preview-copy .preview-type{font-size:11px;color:var(--muted);margin-bottom:12px}.preview-copy .preview-text{font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.preview-close{display:flex;justify-content:flex-end;margin-top:16px}
+
+/* 0.7: larger in-panel card lookup and tap-to-edit counters */
+.selected-card{display:flex;flex-direction:column;gap:5px;margin:7px 0;padding:7px;background:#0c141f;border:1px solid #40536a;border-radius:9px;min-height:0}
+.selected-card[hidden]{display:none}
+.selected-card-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10px}
+.selected-card-head span{font-size:8px;color:var(--muted);letter-spacing:.35px;text-align:right}
+.selected-card img{display:block;width:100%;height:clamp(170px,27vh,285px);object-fit:contain;background:#050a11;border-radius:5px;cursor:zoom-in;transition:transform .16s ease,filter .16s ease;transform-origin:center center}
+.selected-card img:hover{transform:scale(1.12);filter:brightness(1.08);position:relative;z-index:8}
+.selected-card-meta{font-size:9px;color:var(--muted)}
+.editable-value{cursor:pointer;border-radius:5px;outline-offset:3px}
+.editable-value:hover{background:#31445a;color:#fff}
+.value-editor{width:84px;min-width:68px;max-width:100%;background:#07101a;color:#fff;border:1px solid var(--gold);border-radius:5px;padding:2px 5px;font:inherit;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.feed-overlay .hp{border:0;background:transparent;padding:2px 7px;font-size:20px;font-weight:900;color:#f5d58a;min-width:64px}.hp-step{width:29px;height:29px;padding:0;border-radius:6px;font-size:17px;line-height:1}.hp-step[hidden]{display:none}
+.counter-buttons button{font-size:17px;line-height:1.1;padding:5px}
+
+@media(max-width:1050px){.game-image{max-height:250px}.side-entry .game-image{max-height:240px}}
+@media(max-width:650px){.side-entry .game-card-main{flex-direction:row}.side-entry .side-card-visual{width:88px;flex-basis:88px}.card-preview{grid-template-columns:1fr;justify-items:center}.card-preview img{max-width:340px;max-height:60vh}.preview-copy{width:100%}}
+.add-side{width:100%;margin-top:8px;border-style:dashed;background:#172231;color:#c5d0dd}
+.modal-backdrop{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:20;padding:15px}.modal{width:min(460px,100%);background:#182333;border:1px solid #43536a;border-radius:12px;padding:16px;box-shadow:0 20px 80px #0009}.modal h2{font-size:15px;margin:0 0 8px}.modal p{font-size:11px;color:var(--muted);margin:0 0 12px}.modal-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:12px}
+#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#26364a;border:1px solid #52657e;padding:8px 12px;border-radius:8px;font-size:11px;display:none;z-index:30}
+@media(max-width:1050px){main{grid-template-columns:205px minmax(300px,1fr) 240px;gap:8px;padding:8px}}
+@media(max-width:760px){main{height:auto;min-height:calc(100vh - 62px);grid-template-columns:1fr;overflow:visible}.column{min-height:auto}.center{order:1}.left{order:2}.right{order:3}.main-feed{min-height:420px}.lookup{min-height:330px}.game-column{overflow:visible}.feed-stage{min-height:360px}}
+
+.room-bar{margin:6px 12px 0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#101925;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.room-title{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:10px;letter-spacing:.6px}
+.room-title span{color:#e7c77f;font-size:9px}
+.room-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.room-controls input{min-width:115px;max-width:170px;padding:7px 9px;background:#080f19;border:1px solid #40536a;border-radius:6px;color:#f3f6fa;font-size:11px}
+.room-controls button{padding:7px 10px;font-size:10px}
+.active-room-code{font-size:11px;font-weight:900;letter-spacing:1.5px;color:#f3d18a}
+.room-help{font-size:9px;color:var(--muted);max-width:260px}
+.room-controls input{min-width:95px;max-width:135px;padding:6px 8px}
+.room-controls button{padding:6px 8px}
+main{height:calc(100vh - 112px)}
+.left{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#43536a transparent;padding-right:2px}
+.left .lookup{flex:0 0 auto;min-height:0}
+.left .lookup .panel-body{flex:0 0 auto;min-height:0;overflow:visible}
+.left .history-wrap{flex:0 0 auto}
+.left .history{max-height:none;overflow:visible}
+.left .results{max-height:240px;min-height:0}
+@media(max-width:760px){main{height:auto}.room-bar{margin:6px 8px 0}.room-title{width:100%}.room-help{max-width:none}}
+@media(max-width:850px){.room-bar{margin:8px;padding:8px}.room-title{width:100%}.room-controls{width:100%}.room-controls input{flex:1;min-width:90px}}
+
+
+/* 0.18 compact unified app/room header */
+.app-header{height:auto;min-height:66px;padding:8px 14px;gap:14px;justify-content:space-between;flex-wrap:nowrap}
+.app-header .brand{flex:0 0 auto;min-width:220px}
+.app-header .subtitle{white-space:nowrap}
+.connection-pill{display:inline-block;margin-left:7px;padding:2px 6px;border:1px solid #40536a;border-radius:10px;font-size:8px;letter-spacing:.35px;color:#e7c77f;vertical-align:1px}
+.app-header .room-bar{margin:0;padding:0;border:0;border-radius:0;background:transparent;flex:1;min-width:0;display:flex;justify-content:flex-end;align-items:center;gap:4px}
+.app-header .room-controls{justify-content:flex-end;flex-wrap:nowrap;gap:5px;min-width:0}
+.app-header .room-controls input{width:112px;min-width:0;max-width:112px;padding:6px 7px;font-size:10px}
+.app-header .room-controls button{padding:6px 8px;font-size:9px;white-space:nowrap}
+.app-header .active-room-code{font-size:10px;white-space:nowrap}
+.app-header .room-help{display:none}
+.header-divider{height:24px;width:1px;background:var(--line);margin:0 3px}
+main{height:calc(100vh - 82px)}
+
+/* 0.33: user-supplied custom logo and single-line brand title */
+.app-header .brand{min-width:0;gap:10px}
+.app-header .brand-logo{display:block;width:44px;height:44px;flex:0 0 44px;object-fit:cover;border-radius:9px;border:1px solid rgba(235,239,246,.48);background:#101722;box-shadow:0 2px 8px rgba(0,0,0,.32)}
+.app-header .brand-title-wrap{min-width:0}
+.app-header .brand h1{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.app-header .connection-pill{margin:0;padding:2px 6px;flex:0 0 auto;vertical-align:0}
+@media(max-width:1150px){.app-header .brand{min-width:0}.app-header .brand-logo{width:40px;height:40px;flex-basis:40px}.app-header .brand h1{font-size:13px;letter-spacing:.45px;gap:6px}}
+@media(max-width:900px){.app-header .brand h1{font-size:12px}.app-header .connection-pill{font-size:7px;padding:2px 5px}}
+@media(max-width:760px){.app-header .brand{flex:1 1 auto}.app-header .brand-logo{width:38px;height:38px;flex-basis:38px}.app-header .brand h1{font-size:13px}}
+@media(max-width:430px){.app-header .brand h1{font-size:11px;letter-spacing:.25px;gap:4px}.app-header .brand-logo{width:34px;height:34px;flex-basis:34px}.app-header .connection-pill{font-size:6px;padding:1px 4px}}
+
+/* 0.32: restrained monochrome comic-print header treatment */
+.app-header{position:sticky;isolation:isolate;background-color:#101722eF;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.075) 1px,transparent 1.35px);background-size:7px 7px}
+.app-header:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(112deg,transparent 0 27%,rgba(255,255,255,.025) 27.1% 27.4%,transparent 27.5% 100%);border-bottom:1px solid rgba(255,255,255,.08)}
+.app-header .brand,.app-header .header-weather,.app-header .room-bar{position:relative;z-index:1}
+.header-weather{display:flex;align-items:center;gap:0;flex:0 0 auto;margin-left:auto;margin-right:0;padding:5px 8px;border-left:1px solid #7e8794;border-right:1px solid #7e8794;position:relative}
+.header-weather:before,.header-weather:after{content:"";position:absolute;top:3px;bottom:3px;width:3px;background:rgba(255,255,255,.16)}
+.header-weather:before{left:3px}.header-weather:after{right:3px}
+.weather-place{display:flex;align-items:center;gap:6px;padding:0 9px;min-width:116px}
+.weather-place+.weather-place{border-left:1px solid rgba(255,255,255,.22)}
+.weather-symbol{font-size:19px;line-height:1;color:#e8e8e8;width:20px;text-align:center;text-shadow:0 1px 2px #000}
+.weather-copy{display:flex;flex-direction:column;line-height:1.15;white-space:nowrap}
+.weather-city{font-size:9px;font-weight:850;letter-spacing:.55px;color:#e9edf2;text-transform:uppercase}
+.weather-reading{font-size:12px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;margin-top:3px}
+.weather-reading small{font-size:9px;font-weight:550;color:#aab5c2;margin-left:3px}
+.weather-place[aria-busy="true"] .weather-reading{color:#aab5c2}
+@media(max-width:1150px){.app-header{gap:7px}.header-weather{margin-right:4px;padding:4px 5px}.weather-place{min-width:95px;padding:0 6px}.weather-city{font-size:8px}.weather-reading{font-size:11px}.app-header .brand{min-width:185px}.app-header .room-controls input{width:78px;max-width:78px}.app-header .room-controls{gap:3px}.app-header .room-controls button{padding:6px 6px}}
+@media(max-width:900px){.weather-city{display:none}.weather-place{min-width:57px;gap:4px}.weather-symbol{font-size:16px;width:17px}.weather-reading{font-size:11px}.weather-reading small{display:none}}
+@media(max-width:760px){.app-header{min-height:0;flex-wrap:wrap;gap:7px}.app-header .brand{width:auto;min-width:0;flex:1}.header-weather{order:2;margin:0 0 0 auto}.app-header .room-bar{order:3;width:100%;justify-content:flex-start}.app-header .room-controls{width:100%;justify-content:flex-start;flex-wrap:wrap}.app-header .room-controls input{flex:1 1 90px;width:auto;max-width:none}.header-divider{display:none}main{height:auto;min-height:calc(100vh - 120px)}}
+@media(max-width:430px){.header-weather{padding:3px 4px}.weather-place{padding:0 4px;min-width:48px}.weather-symbol{display:none}.weather-reading{font-size:10px}.app-header .brand h1{font-size:12px}.app-header .brand{gap:7px}.mark{width:30px;height:30px}}
+
+/* 0.34: slightly larger logo and comic-inspired title typography */
+.app-header .brand-logo{
+  width:58px;
+  height:58px;
+  flex:0 0 58px;
+  border-radius:10px;
+  border:1px solid rgba(235,239,246,.62);
+  box-shadow:0 3px 10px rgba(0,0,0,.38);
+}
+.app-header .brand h1{
+  font-family:Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  font-size:19px;
+  font-weight:900;
+  font-style:italic;
+  letter-spacing:1.05px;
+  line-height:1;
+  color:#f7f8fb;
+  -webkit-text-stroke:.35px rgba(255,255,255,.5);
+  text-shadow:1px 2px 0 #080d15, 2px 3px 0 rgba(0,0,0,.48);
+}
+.app-header .brand h1 .connection-pill{
+  font-family:Arial, Helvetica, sans-serif;
+  font-style:normal;
+  font-weight:800;
+  letter-spacing:.35px;
+  text-shadow:none;
+  -webkit-text-stroke:0;
+}
+@media(max-width:1150px){
+  .app-header .brand-logo{width:52px;height:52px;flex-basis:52px}
+  .app-header .brand h1{font-size:16px;letter-spacing:.7px}
+}
+@media(max-width:900px){
+  .app-header .brand-logo{width:48px;height:48px;flex-basis:48px}
+  .app-header .brand h1{font-size:14px;letter-spacing:.5px}
+}
+@media(max-width:760px){
+  .app-header .brand-logo{width:46px;height:46px;flex-basis:46px}
+  .app-header .brand h1{font-size:14px}
+}
+@media(max-width:430px){
+  .app-header .brand-logo{width:40px;height:40px;flex-basis:40px}
+  .app-header .brand h1{font-size:11px;letter-spacing:.2px}
+}
+
+
+/* 0.36 hero identity autocomplete and precise hover target */
+.feed-head#feedIdentityArea{position:relative;justify-content:flex-start;gap:10px;min-height:38px;z-index:15}
+.feed-head#feedIdentityArea #mainFeedTitle{flex:0 0 auto;white-space:nowrap}
+.hero-identity-input{width:156px;max-width:24vw;min-width:105px;height:25px;padding:4px 7px;background:#0c1420;border:1px solid #3a4a60;border-radius:6px;color:var(--text);font:700 10px Arial,sans-serif;outline:none;position:relative;z-index:2}
+.hero-identity-input::placeholder{color:#8e9bad;font-weight:600}
+.hero-identity-input:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(229,193,110,.13)}
+#feedIdentityArea #feedStatus{margin-left:auto;white-space:nowrap}
+.hero-identity-suggestions{display:none;position:absolute;left:clamp(150px, 24%, 270px);top:calc(100% + 5px);z-index:100;width:min(330px,48vw);max-height:330px;overflow:auto;padding:5px;background:#101722;border:1px solid #52657a;border-radius:9px;box-shadow:0 12px 34px #000b}
+.hero-identity-suggestions.open{display:grid;gap:4px}
+.hero-identity-option{display:flex;align-items:center;gap:8px;width:100%;min-height:58px;padding:5px 7px;text-align:left;background:#172333;border:1px solid #304258;border-radius:6px}
+.hero-identity-option.active,.hero-identity-option:hover{border-color:var(--gold);background:#26364a}
+.hero-identity-option-visual{flex:0 0 35px;width:35px;height:49px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#080d14;border-radius:3px}
+.hero-identity-option-visual .card-art{max-width:100%;max-height:49px;width:auto;height:auto;object-fit:contain}
+.hero-identity-option-visual .custom-card{width:100%;transform:scale(.22);transform-origin:top left}
+.hero-identity-option-copy{display:grid;gap:3px;min-width:0}
+.hero-identity-option-copy strong{font-size:10px;white-space:normal}
+.hero-identity-option-copy small{font-size:9px;color:#aab5c2}
+.hero-identity-empty{padding:10px;color:#aab5c2;font-size:10px}
+.hero-card-hover{display:none;position:absolute;left:12px;top:calc(100% + 7px);z-index:80;width:210px;padding:8px;background:#101722;border:1px solid #65758a;border-radius:9px;box-shadow:0 12px 34px #000b;pointer-events:none}
+.hero-card-hover-inner{display:flex;justify-content:center;align-items:center;min-height:90px;max-height:310px;overflow:hidden}
+.hero-card-hover .card-art{display:block;max-width:100%;max-height:292px;width:auto;height:auto;object-fit:contain;border-radius:5px}
+.hero-card-hover .custom-card{width:100%;max-height:292px;overflow:hidden}
+#feedIdentityArea.preview-open #heroCardHover{display:block}
+.hero-card-hover-empty{font-size:10px;color:#aab5c2;text-align:center;padding:12px}
+@media(max-width:900px){.feed-head#feedIdentityArea{gap:6px;padding:8px}.feed-head#feedIdentityArea #mainFeedTitle{font-size:10px}.hero-identity-input{width:128px;min-width:90px;font-size:9px}.hero-identity-suggestions{left:135px;width:min(300px,55vw)}#feedIdentityArea #feedStatus{font-size:9px}}
+@media(max-width:560px){.feed-head#feedIdentityArea{flex-wrap:wrap}.hero-identity-input{width:120px;max-width:35vw}.hero-identity-suggestions{left:8px;top:calc(100% + 4px);width:min(300px,85vw)}#feedIdentityArea #feedStatus{margin-left:auto}}
+
+
+/* 0.37 compact identity thumbnail, two-sided preview, synchronized BAM effect */
+.bam-button{margin:0 10px 0 12px;padding:7px 13px;border:2px solid #f4d45b;border-radius:7px;background:linear-gradient(145deg,#e63c2f,#9d171c);color:#fff;font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;font-size:16px;font-style:italic;letter-spacing:1px;text-shadow:2px 2px 0 #461014;box-shadow:0 2px 8px #0005;transform:rotate(-2deg);white-space:nowrap}
+
+.bam-button:hover{filter:brightness(1.18);transform:rotate(2deg) scale(1.05)}
+.comic-quote{display:flex;flex:1 1 180px;min-width:120px;max-width:360px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:2px 12px;text-align:center;overflow:hidden}
+.comic-quote-text{font-family:Georgia,'Times New Roman',serif;font-size:clamp(10px,1vw,13px);font-weight:700;font-style:italic;line-height:1.2;color:#f5e8c4;text-shadow:1px 2px 2px #000,0 0 8px #c79b46;white-space:normal}
+.comic-quote-credit{font-family:Arial,sans-serif;font-size:8px;font-weight:800;letter-spacing:.7px;color:#c4ccd6;text-transform:uppercase}
+@media(max-width:1050px){.comic-quote{display:none}}
+
+.bam-overlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;overflow:hidden;pointer-events:none;background:rgba(0,0,0,.20)}
+.bam-overlay.active{display:flex;animation:bam-flash .92s steps(1,end) both}
+.bam-burst{width:min(90vw,1000px);aspect-ratio:1.55;display:grid;place-items:center;clip-path:polygon(50% 0%,56% 13%,65% 3%,68% 17%,80% 8%,79% 23%,94% 18%,88% 34%,100% 43%,86% 51%,97% 64%,80% 66%,85% 84%,69% 78%,61% 100%,51% 83%,39% 96%,36% 79%,19% 91%,24% 72%,5% 75%,16% 57%,0 47%,17% 39%,6% 22%,25% 26%,27% 8%,41% 18%);background:radial-gradient(ellipse at 50% 48%,#fff 0 8%,var(--bam-a) 9% 28%,var(--bam-b) 29% 54%,var(--bam-c) 55% 72%,#111 73%);filter:drop-shadow(0 16px 22px #000c) drop-shadow(0 0 28px var(--bam-a));transform:rotate(-7deg) scale(.25);animation:bam-impact .92s cubic-bezier(.16,.8,.2,1) both;position:relative;isolation:isolate}
+/* Hand-inked comic impact silhouettes: deliberately uneven, with varied spike lengths. */
+.bam-burst[data-shape="1"]{clip-path:polygon(50% 0%,59% 17%,73% 2%,74% 23%,91% 13%,85% 33%,100% 39%,84% 50%,98% 66%,77% 66%,82% 91%,62% 78%,50% 100%,40% 79%,20% 94%,25% 70%,2% 75%,17% 54%,0 42%,20% 36%,11% 13%,34% 23%)}
+.bam-burst[data-shape="2"]{clip-path:polygon(48% 0%,55% 18%,67% 4%,70% 24%,87% 10%,83% 31%,100% 29%,86% 46%,96% 60%,78% 63%,89% 82%,67% 77%,58% 100%,47% 82%,31% 96%,32% 75%,10% 84%,22% 62%,0 52%,21% 43%,7% 24%,30% 27%)}
+.bam-burst[data-shape="3"]{clip-path:polygon(50% 0%,62% 16%,76% 4%,76% 25%,96% 18%,85% 39%,100% 52%,82% 57%,92% 78%,70% 73%,64% 98%,49% 81%,35% 100%,34% 77%,12% 88%,20% 65%,0 57%,18% 43%,4% 23%,29% 27%,31% 7%)}
+.bam-burst[data-shape="4"]{clip-path:polygon(50% 2%,57% 15%,70% 0%,72% 20%,88% 8%,84% 29%,100% 38%,83% 49%,97% 68%,76% 66%,79% 91%,60% 78%,48% 100%,39% 79%,18% 94%,23% 70%,1% 72%,17% 54%,0 39%,21% 36%,12% 15%,34% 23%)}
+.bam-burst:before{content:'';position:absolute;inset:5%;background:repeating-radial-gradient(circle at 50% 50%,#111 0 1.2px,transparent 1.6px 6px);opacity:.24;mix-blend-mode:multiply;pointer-events:none;z-index:0}
+.bam-burst:after{content:'';position:absolute;inset:2.5%;border:5px solid #111;clip-path:inherit;pointer-events:none;z-index:1;opacity:.9}
+.bam-burst span{font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;font-size:clamp(70px,17vw,220px);font-style:italic;font-weight:1000;letter-spacing:-.04em;color:#fff;text-shadow:6px 6px 0 #171717,-3px -3px 0 #171717,3px -3px 0 #171717,-3px 3px 0 #171717;transform:rotate(-4deg);-webkit-text-stroke:2px #171717}
+@keyframes bam-impact{0%{transform:rotate(var(--bam-tilt,-7deg)) scale(.15)}18%{transform:rotate(calc(var(--bam-tilt,-7deg) * -.55)) scale(1.12)}35%{transform:rotate(calc(var(--bam-tilt,-7deg) * .3)) scale(1)}75%{transform:rotate(calc(var(--bam-tilt,-7deg) * .3)) scale(1)}100%{transform:rotate(calc(var(--bam-tilt,-7deg) * -.25)) scale(.85);opacity:0}}
+@keyframes bam-flash{0%,100%{background:transparent}8%{background:#fff9}20%,80%{background:rgba(0,0,0,.18)}}
+.hero-identity-chip{display:flex;align-items:center;gap:6px;padding:2px 7px 2px 3px;background:#111b28;border:1px solid #3b4b60;border-radius:7px;min-width:0;max-width:190px;font-size:10px}
+.hero-identity-chip:hover{border-color:var(--gold);background:#1b2939}
+.hero-identity-thumb{width:23px;height:31px;flex:0 0 23px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#080d14;border-radius:3px;color:#e6c16e;font-size:16px}
+.hero-identity-thumb img{width:100%;height:100%;object-fit:cover}
+.hero-identity-chip #heroIdentityName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.identity-edit-button{padding:3px 6px;border:1px solid #53647a;border-radius:5px;background:#172333;color:#f0cb70;font-size:13px;line-height:1}.identity-edit-button:hover{border-color:var(--gold);background:#26364a}
+.hero-identity-search{width:160px}
+.hero-card-hover{left:0;top:calc(100% + 7px);width:230px;pointer-events:auto}
+.hero-card-hover-inner{min-height:100px;max-height:330px}
+.hero-card-hover .card-art{max-height:305px}
+.identity-pair-label{margin-top:7px;padding:6px 7px;border-top:1px solid #34465b;color:#c7d2df;font-size:9px;font-weight:800;letter-spacing:.3px;text-align:center}.hero-card-actions{display:flex;gap:5px;margin-top:7px}
+.hero-card-actions button{flex:1;padding:6px 5px;font-size:9px}
+#feedIdentityArea .hero-identity-suggestions{left:150px;top:calc(100% + 5px)}
+@media(max-width:760px){.bam-button{font-size:13px;padding:5px 9px}.hero-identity-chip{max-width:145px}}
+@media(prefers-reduced-motion:reduce){.bam-overlay.active,.bam-burst{animation-duration:.25s}}
+
+
+/* 0.39: hover-only identity preview with a full-width, readable card */
+#feedIdentityArea #heroCardHover{
+ display:none;position:absolute;left:0;top:calc(100% + 7px);z-index:120;
+ box-sizing:border-box;width:clamp(250px,28vw,310px);max-width:min(310px,88vw);
+ padding:9px;background:#101722;border:1px solid #65758a;border-radius:9px;
+ box-shadow:0 12px 34px #000b;pointer-events:auto;flex-direction:column;align-items:stretch;
+}
+#feedIdentityArea.has-hero:has(#heroIdentityChip:hover) #heroCardHover,#feedIdentityArea.has-hero #heroCardHover:hover{display:flex}
+#heroCardHover .hero-card-hover-inner{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ width:100%;min-height:0;max-height:none;overflow:visible;box-sizing:border-box;
+}
+#heroCardHover .card-art{display:block;width:auto;max-width:100%;height:auto;max-height:min(62vh,430px);object-fit:contain}
+#heroCardHover .custom-card{width:100%;max-height:none;overflow:visible;box-sizing:border-box}
+#heroCardHover .identity-pair-label{
+ display:block;box-sizing:border-box;width:100%;max-width:100%;margin:8px 0 0;padding:8px 9px;
+ border:1px solid #34465b;border-radius:5px;color:#e5edf7;font-size:10px;line-height:1.35;
+ font-weight:800;letter-spacing:.25px;text-align:center;white-space:normal;overflow-wrap:anywhere;
+}
+#heroCardHover .hero-card-actions{width:100%;box-sizing:border-box}
+#heroCardHover .hero-card-actions button{min-width:0}
+
+
+/* 0.42: supplied hand-picked comic impact artwork + manual quote cycling */
+.comic-quote{flex:1 1 220px;max-width:430px;flex-direction:row;align-items:center;gap:9px;padding:2px 10px}
+.comic-quote-copy{display:flex;min-width:0;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.quote-next{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border:1px solid #d2ad4d;border-radius:6px;background:linear-gradient(180deg,#26384d,#101b2b);color:#f7df8a;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap}
+.quote-next:hover{filter:brightness(1.25);transform:translateY(-1px)}
+.bam-overlay{background:rgba(0,0,0,.12)}
+.bam-artwork{display:block;width:min(94vw,1450px);height:min(88vh,900px);object-fit:contain;filter:drop-shadow(0 18px 26px rgba(0,0,0,.48));transform:scale(.58) rotate(-4deg);animation:bam-art-impact .92s cubic-bezier(.14,.78,.18,1) both}
+@keyframes bam-art-impact{0%{opacity:0;transform:scale(.42) rotate(-8deg)}13%{opacity:1;transform:scale(1.08) rotate(2deg)}24%{transform:scale(.96) rotate(-1deg)}38%{transform:scale(1) rotate(0)}82%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(1.04) rotate(1deg)}}
+@media(max-width:1050px){.comic-quote{display:flex;max-width:none;flex:1 1 130px;padding:2px 5px}.comic-quote-text{font-size:10px}.quote-next{padding:4px 6px}}
+
+
+/* 0.43 header controls: compact quote spacing and one-tap identity flip */
+.comic-quote{gap:4px;padding-left:5px;padding-right:5px}
+.comic-quote-copy{flex:0 1 auto;align-items:flex-end;text-align:right}
+.quote-next{margin-left:2px;padding:4px 6px;font-size:9px;gap:3px}
+.identity-flip-button{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;flex:0 0 27px;padding:0;margin-left:2px;border:1px solid #71839a;border-radius:50%;background:linear-gradient(145deg,#243b53,#101a28);color:#f4d36a;font-size:20px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 2px 5px #0005}
+.identity-flip-button:hover:not(:disabled){border-color:#f4d36a;background:#314b66;transform:rotate(-35deg) scale(1.08)}
+.identity-flip-button:disabled{opacity:.35;cursor:not-allowed}
+#heroCardHover .hero-card-actions{display:none}
+
+
+/* 0.44: compact camera controls under the brand; show hero and alter ego as peer chips */
+.brand-title-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.brand-camera-controls{display:flex;align-items:center;gap:5px}
+.brand-camera-controls button{font-size:9px;line-height:1;padding:4px 7px;min-height:20px}
+.room-controls{gap:7px}
+.paired-identity-chip{max-width:190px;border-color:#53647a;background:#111b28;border-radius:7px}
+.paired-identity-chip:hover{border-color:var(--gold);background:#1b2939}
+.paired-identity-chip .hero-identity-thumb{border-radius:3px}
+.paired-identity-chip #heroPairedName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.paired-identity-chip #heroPairedName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#feedIdentityArea.has-hero:has(#heroIdentityChip:hover) #heroCardHover,
+#feedIdentityArea.has-hero:has(#heroPairedChip:hover) #heroCardHover,
+#feedIdentityArea.has-hero #heroCardHover:hover{display:flex}
+#heroCardHover{z-index:140}
+
+</style>
+</head>
+<body>
+<header class="app-header">
+ <div class="brand"><img class="mark brand-logo" src="assets/marvel-champions-online-logo.webp" alt="Marvel Champions Online logo"><div class="brand-title-wrap"><h1>MARVEL CHAMPIONS ONLINE <span id="connectionStatus" class="connection-pill">NOT CONNECTED</span></h1><div class="brand-camera-controls"><button class="primary" id="startCamera">Start camera</button><button id="stopCamera" disabled>Stop camera</button></div></div></div>
+ <div class="header-weather" aria-label="Current weather in Bealeton Virginia and St. Petersburg Florida">
+  <div class="weather-place" id="weatherBealeton" aria-busy="true" title="Bealeton, Virginia weather"><span class="weather-symbol" id="weatherIconBealeton" aria-hidden="true">◌</span><span class="weather-copy"><span class="weather-city">BEALETON, VA</span><span class="weather-reading" id="weatherTempBealeton">--° <small>Loading</small></span></span></div>
+  <div class="weather-place" id="weatherStPete" aria-busy="true" title="St. Petersburg, Florida weather"><span class="weather-symbol" id="weatherIconStPete" aria-hidden="true">◌</span><span class="weather-copy"><span class="weather-city">ST. PETE, FL</span><span class="weather-reading" id="weatherTempStPete">--° <small>Loading</small></span></span></div>
+ </div>
+ <button id="bamButton" class="bam-button" type="button" title="Trigger a comic-book impact for both players">BAM!</button>
+ <div class="comic-quote" id="comicQuote" aria-live="off"><div class="comic-quote-copy"><span class="comic-quote-text" id="comicQuoteText"></span><span class="comic-quote-credit" id="comicQuoteCredit"></span></div><button class="quote-next" id="quoteNext" type="button" title="Show another comic quote" aria-label="Show another comic quote">↻ <span>Next</span></button></div>
+ <section class="room-bar" id="roomBar" aria-label="Room and camera controls">
+  <div class="room-controls">
+   <input id="playerName" maxlength="30" placeholder="Player name" aria-label="Your player name">
+   <button class="primary" id="createRoom">Create room</button>
+   <input id="roomCodeInput" maxlength="8" placeholder="Room code" aria-label="Room invitation code">
+   <button id="joinRoom">Join</button>
+   <span id="activeRoomCode" class="active-room-code"></span>
+  </div>
+  <div class="room-help" id="roomHelp">Create a room and share its code with your teammate.</div>
+ </section>
+</header>
+<div id="bamOverlay" class="bam-overlay" aria-hidden="true"><img id="bamArtwork" class="bam-artwork" src="assets/bam-impact-01.png" alt=""></div>
+<main>
+ <aside class="column left">
+  <section class="panel players">
+   <div class="panel-head"><span>PLAYER FEEDS</span><span class="small">SELECT MAIN VIEW</span></div>
+   <div class="player-tile selected" data-player="you">
+    <div class="player-top"><span class="you">PLAYER 1 · YOU</span><span class="small">LOCAL</span></div>
+    <div class="thumb"><video id="localThumb" autoplay muted playsinline></video><div class="thumb-placeholder" id="localThumbPlaceholder">Your camera preview</div></div>
+    <div class="healthline"><span><span class="health-number editable-value" id="youHealthSmall" role="button" tabindex="0" title="Tap to edit health">10</span> <span class="small">HP</span></span><span class="health-controls"><button class="mini-btn" data-health="you" data-delta="-1">−</button><button class="mini-btn" data-health="you" data-delta="1">+</button></span></div>
+   </div>
+   <div class="player-tile" data-player="friend">
+    <div class="player-top"><span>PLAYER 2 · TEAMMATE</span><span class="small" id="friendConnection">NOT CONNECTED</span></div>
+    <div class="thumb"><video id="friendVideo" autoplay playsinline></video><div class="thumb-placeholder" id="friendThumbPlaceholder">Teammate camera preview<br>available when connected</div></div>
+    <div class="healthline"><span><span class="health-number" id="friendHealthSmall" title="Teammate health is controlled by the teammate">10</span> <span class="small">HP</span></span><span class="small">TEAMMATE UPDATES</span></div>
+   </div>
+  </section>
+  <section class="panel lookup">
+   <div class="panel-head"><span>CARD SEARCH</span></div>
+   <div class="panel-body">
+    <div class="search-row"><div class="search-wrap"><input id="query" placeholder="Search card name…" autocomplete="off" aria-label="Search Marvel Champions cards"><div class="results autocomplete" id="results" role="listbox" aria-label="Card suggestions"></div></div><button class="primary" id="search">Find</button></div>
+    <div class="search-status" id="searchStatus">Loading Marvel Champions catalogue…</div>
+    <div class="history-wrap"><div class="history-title">SEARCHED CARDS · NEWEST FIRST</div><div class="history" id="history"><div class="small">Viewed cards will collect here.</div></div></div>
+   </div>
+  </section>
+ </aside>
+ <section class="column center">
+  <section class="panel main-feed" id="mainFeed">
+   <div class="feed-head" id="feedIdentityArea"><strong id="mainFeedTitle">PLAYER 1 · YOUR CAMERA</strong><button id="heroIdentityChip" class="hero-identity-chip" type="button" title="Choose or preview your identity"><span id="heroIdentityThumb" class="hero-identity-thumb">+</span><span id="heroIdentityName">Choose identity</span></button><button id="heroPairedChip" class="hero-identity-chip paired-identity-chip" type="button" title="Preview linked alter ego or hero" hidden><span id="heroPairedThumb" class="hero-identity-thumb">✦</span><span id="heroPairedName"></span></button><button id="heroChangeButton" class="identity-edit-button" type="button" title="Change identity" aria-label="Change identity">✎</button><input id="heroIdentityInput" class="hero-identity-input hero-identity-search" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Search hero or alter ego…" aria-label="Search your Marvel Champions identity" hidden><div id="heroIdentitySuggestions" class="hero-identity-suggestions" role="listbox" aria-label="Matching hero identity cards"></div><span id="feedStatus">CAMERA OFF</span><div class="hero-card-hover" id="heroCardHover" aria-hidden="true"><div class="hero-card-hover-inner" id="heroCardHoverInner"></div><div class="hero-card-actions"><button id="heroFlipButton" type="button">Flip to other side</button></div></div></div>
+   <div class="feed-stage">
+    <video id="mainVideo" autoplay playsinline muted></video>
+     <div class="camera-menu-wrap"><button class="camera-menu-button" id="cameraMenuButton" aria-label="Camera options" aria-expanded="false">⋯</button><div class="camera-menu" id="cameraMenu"><button id="rotateCurrentFeed">Rotate this camera 180°</button><button id="resetCurrentFeed">Reset camera orientation</button></div></div>
+    <div class="feed-placeholder" id="feedPlaceholder"><div class="camera-icon">▣</div><strong>Selected player's camera feed</strong><div class="small">Choose a player thumbnail on the left.</div></div>
+    <div class="feed-overlay"><div class="overlay-health-controls"><button class="hp-step" id="overlayHealthDown" aria-label="Decrease your health">−</button><button class="hp editable-value" id="overlayHealth" type="button" title="Edit health">10 HP</button><button class="hp-step" id="overlayHealthUp" aria-label="Increase your health">+</button></div><div class="feed-view-controls"><button id="swapFeed">Switch player view</button><button id="expandFeed">Expand view</button></div></div>
+   </div>
+  </section>
+  <div class="small" style="padding:2px 3px">The selected feed takes the center stage. Your own playmat remains visible to you outside the app.</div>
+ </section>
+ <aside class="column right">
+  <section class="panel game-column">
+   <div class="panel-head"><span>SHARED GAME AREA</span><span class="small">BOTH PLAYERS</span></div>
+   <div class="game-card" id="villainCard">
+    <div class="game-card-head"><span>MAIN VILLAIN</span><button class="mini-btn" id="setVillain">Choose</button></div>
+    <div class="game-card-main"><div class="game-empty" id="villainEmpty">Search and choose a villain</div><img class="game-image" id="villainImage" hidden alt="Villain card"><div class="game-info"><div class="game-name" id="villainName">No villain selected</div><div class="counter compact-counter"><span class="counter-label">VILLAIN HEALTH</span><div class="counter-inline"><button aria-label="Decrease villain health" data-counter="villain" data-delta="-1">−</button><span class="counter-value editable-value" id="villainValue" role="button" tabindex="0" title="Tap to edit villain health">30</span><button aria-label="Increase villain health" data-counter="villain" data-delta="1">+</button></div></div></div></div>
+   </div>
+   <div class="game-card" id="mainSchemeCard">
+    <div class="game-card-head"><span>MAIN SCHEME</span><button class="mini-btn" id="setMainScheme">Choose</button></div>
+    <div class="game-card-main"><div class="game-empty" id="schemeEmpty">Search and choose a scheme</div><img class="game-image" id="schemeImage" hidden alt="Main scheme card"><div class="game-info"><div class="game-name" id="schemeName">No main scheme selected</div><div class="counter compact-counter"><span class="counter-label">THREAT</span><div class="counter-inline"><button aria-label="Decrease main scheme threat" data-counter="scheme" data-delta="-1">−</button><span class="counter-value editable-value" id="schemeValue" role="button" tabindex="0" title="Tap to edit main scheme threat">0</span><button aria-label="Increase main scheme threat" data-counter="scheme" data-delta="1">+</button></div></div></div></div>
+   </div>
+   <div class="game-card">
+    <div class="game-card-head"><span>SIDE SCHEMES</span><span class="small" id="sideCount">0 active</span></div>
+    <div class="side-list" id="sideSchemes"><div class="small">No side schemes in play.</div></div>
+    <button class="add-side" id="addSide">＋ Add side scheme</button>
+   </div>
+  </section>
+ </aside>
+</main>
+<div class="modal-backdrop" id="modalBackdrop">
+ <div class="modal"><h2 id="modalTitle">Choose a card</h2><p id="modalDescription">Search the catalogue and select a result.</p>
+  <div class="search-row"><input id="modalQuery" placeholder="Type a card name…"><button class="primary" id="modalSearch">Search</button></div>
+  <div class="search-status" id="modalStatus">Card catalogue not loaded.</div><div class="results" id="modalResults"></div>
+  <div class="modal-actions"><button id="modalCancel">Cancel</button></div>
+ </div>
+</div>
+<div class="card-preview-backdrop" id="cardPreviewBackdrop">
+ <div class="card-preview" role="dialog" aria-modal="true" aria-labelledby="previewName">
+  <img id="previewImage" alt="Selected Marvel Champions card">
+  <div class="preview-copy"><h2 id="previewName">Card name</h2><div class="preview-type" id="previewType"></div><div class="preview-text" id="previewText"></div><div class="preview-close"><button id="closeCardPreview">Close card</button></div></div>
+ </div>
+</div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const API='https://marvelcdb.com/api/public/';
+const SUPABASE_URL='https://lpkzvdsyjjlsnytkxpum.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_jV75huAcpHDBour8643GoA_OkIfcsgm';
+const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let authUser=null,activeRoom=null,ownPlayerId=null,roomSubscription=null,playerRows=[],remoteApplying=false,saveTimer=null,sharedSaveRunning=false,sharedSaveRequested=false,sharedLocalWriteAt=0,syncPollTimer=null,lastSharedUpdatedAt=null,healthSaveTimer=null,healthSaveRunning=false,healthSaveRequested=null,healthLocalWriteAt=0;
+
+let catalog=null,localStream=null,remoteStream=null,feedRotation={you:0,friend:0},healthWriteVersion=0,peerConnections=new Map(),pendingIceCandidates=new Map(),cameraAnnounceTimer=null,selectedFeed='you',modalTarget=null,sideSchemes=[],historyCards=[],currentCard=null,game={youHealth:10,friendHealth:10,villain:30,scheme:0};
+const $=id=>document.getElementById(id);
+const clean=s=>(s||'')
+ .replace(/<br\s*\/?\s*>/gi,'\n')
+ .replace(/<\/(?:p|div|li|h[1-6])\s*>/gi,'\n\n')
+ .replace(/<(?:p|div|li|h[1-6])(?:\s[^>]*)?>/gi,'')
+ .replace(/<[^>]*>/g,'')
+ .replace(/&quot;/g,'"').replace(/&#039;|&apos;/g,"'")
+ .replace(/&amp;/g,'&').replace(/&nbsp;/g,' ')
+ .replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+ .replace(/\r/g,'')
+ .replace(/[ \t]+\n/g,'\n')
+ .replace(/\n[ \t]+/g,'\n')
+ .replace(/\n{3,}/g,'\n\n')
+ .trim();
+function imgCandidates(c){
+ const p=c?.imagesrc||c?.image||'';const urls=[];
+ if(p)urls.push(p.startsWith('http')?p:'https://marvelcdb.com'+(p.startsWith('/')?p:'/bundles/cards/'+p));
+ if(c?.code){const code=String(c.code);urls.push(`https://marvelcdb.com/bundles/cards/${code}.png`);urls.push(`https://marvelcdb.com/bundles/cards/${code}.jpg`)}
+ return [...new Set(urls)];
+}
+function imgUrl(c){return imgCandidates(c)[0]||''}
+function setCardImage(img,c){const urls=imgCandidates(c);let index=0;img.onerror=()=>{index++;if(index<urls.length)img.src=urls[index];else{img.hidden=true;img.removeAttribute('src')}};img.hidden=!urls.length;if(urls.length)img.src=urls[0]}
+function cardStageValue(c){
+ // MarvelCDB's structured `stage` field is the source of truth.
+ // Keep its exact value: villain stages may be Roman numerals while schemes use 1A/1B.
+ const raw=c?.stage;
+ if(raw===undefined||raw===null||String(raw).trim()==='')return '';
+ return String(raw).trim().replace(/^stage\\s+/i,'');
+}
+function cardStage(c){
+ const t=String(c?.type_code||'').toLowerCase();
+ const stage=cardStageValue(c);
+ if(t.includes('villain'))return stage?`VILLAIN · STAGE ${stage}`:'VILLAIN · STAGE NOT PROVIDED';
+ if(t.includes('main_scheme'))return stage?`MAIN SCHEME · STAGE ${stage}`:'MAIN SCHEME · STAGE NOT PROVIDED';
+ if(t.includes('side_scheme'))return 'SIDE SCHEME';
+ return String(c?.faction_code||c?.type_code||'CARD').replace(/_/g,' ').toUpperCase();
+}
+function cardStageDetail(c){
+ const t=String(c?.type_code||'').toLowerCase();
+ const stage=cardStageValue(c);
+ if(t.includes('villain'))return stage?`Villain stage ${stage}`:'Villain stage not provided by catalogue';
+ if(t.includes('main_scheme'))return stage?`Main Scheme ${stage}`:'Main Scheme stage not provided by catalogue';
+ if(t.includes('side_scheme'))return 'Side Scheme';
+ return '';
+}
+function customCardNode(c,compact=false){
+ const el=document.createElement('div');el.className='custom-card'+(compact?' compact':'');
+ const top=document.createElement('div');top.className='cc-top';
+ const name=document.createElement('div');name.className='cc-name';name.textContent=c?.name||'Unknown card';
+ const stage=document.createElement('div');stage.className='cc-stage';stage.textContent=cardStage(c);
+ top.append(name,stage);el.appendChild(top);
+ const sub=document.createElement('div');sub.className='cc-sub';sub.textContent=[c?.pack_name,c?.type_code].filter(Boolean).join(' · ');el.appendChild(sub);
+ const stats=document.createElement('div');stats.className='cc-stats';
+ [['attack','ATTACK'],['scheme','SCHEME'],['health','HEALTH']].forEach(([key,label])=>{
+  if(c?.[key]!==undefined&&c[key]!==null&&c[key]!==''){
+   const cell=document.createElement('div');cell.className='cc-stat';
+   const value=document.createElement('b');value.textContent=String(c[key]);
+   const caption=document.createElement('span');caption.textContent=label;
+   cell.append(value,caption);stats.appendChild(cell);
+  }
+ });
+ if(stats.childElementCount)el.appendChild(stats);
+ const threatStats=document.createElement('div');threatStats.className='cc-threat-stats';
+ const threatValue=c?.threat??c?.starting_threat;
+ const escalation=c?.escalation_threat;
+ if(threatValue!==undefined&&threatValue!==null&&threatValue!==''){
+  const item=document.createElement('div');item.className='cc-threat-item';
+  const label=document.createElement('span');label.textContent=String(c?.type_code||'').toLowerCase().includes('main_scheme')?'TARGET THREAT':'STARTING THREAT';
+  const value=document.createElement('b');value.textContent=String(threatValue);
+  item.append(label,value);threatStats.appendChild(item);
+ }
+ if(escalation!==undefined&&escalation!==null&&escalation!==''){
+  const item=document.createElement('div');item.className='cc-threat-item';
+  const label=document.createElement('span');label.textContent='THREAT ESCALATION';
+  const value=document.createElement('b');value.textContent=String(escalation)+(c?.escalation_threat_fixed?' (FIXED)':' / PLAYER');
+  item.append(label,value);threatStats.appendChild(item);
+ }
+ if(threatStats.childElementCount)el.appendChild(threatStats);
+ const traits=document.createElement('div');traits.className='cc-traits';traits.textContent=clean(c?.traits||'');if(traits.textContent)el.appendChild(traits);
+ const rules=document.createElement('div');rules.className='cc-rules';
+ const rulesText=clean(c?.text||c?.flavor||'Card details are not available in the catalogue.');
+ const paragraphs=rulesText.split(/\\n\\s*\\n/).map(x=>x.trim()).filter(Boolean);
+ if(paragraphs.length>1){paragraphs.forEach((paragraph,index)=>{const p=document.createElement('p');p.textContent=paragraph;rules.appendChild(p)})}
+ else rules.textContent=rulesText;
+ el.appendChild(rules);
+ return el;
+}
+function renderCardVisual(container,c,compact=false){
+ container.innerHTML='';
+ const urls=imgCandidates(c);
+ if(urls.length){
+  const img=document.createElement('img');img.alt=(c?.name||'Card')+' card artwork';img.loading='lazy';img.className='card-art';
+  let index=0;
+  img.onerror=()=>{index++;if(index<urls.length){img.src=urls[index]}else{container.replaceChildren(customCardNode(c,compact))}};
+  img.src=urls[0];container.appendChild(img);
+ }else container.appendChild(customCardNode(c,compact));
+}
+
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',2200)}
+function normalizeSearch(s){
+ return (s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+}
+function cardKind(c){
+ const raw=String(c?.type_code||c?.type||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+ if(raw==='villain'||raw.endsWith('_villain'))return 'villain';
+ if(raw==='main_scheme'||raw==='scheme_main'||raw==='mainscheme')return 'scheme';
+ if(raw==='side_scheme'||raw==='scheme_side'||raw==='sidescheme')return 'side';
+ return 'other';
+}
+async function loadCatalog(){
+ if(catalog)return true;
+ $('searchStatus').textContent='Loading Marvel Champions catalogue…';$('modalStatus').textContent='Loading catalogue…';
+ try{
+  // This endpoint includes player cards AND encounter cards (villains and schemes).
+  const r=await fetch(API+'cards/?encounter=1');
+  if(!r.ok)throw Error('HTTP '+r.status+' while loading the complete catalogue');
+  const data=await r.json();
+  if(!Array.isArray(data))throw Error('MarvelCDB returned an unexpected catalogue format.');
+  const merged=new Map();
+  data.forEach(c=>{if(c&&c.code)merged.set(String(c.code),c)});
+  catalog=[...merged.values()];
+  if(!catalog.length)throw Error('The catalogue response contained no cards.');
+  $('searchStatus').textContent=`Catalogue ready · ${catalog.length.toLocaleString()} cards available`;
+  $('modalStatus').textContent='Catalogue ready.';
+  return true;
+ }catch(e){
+  catalog=null;
+  $('searchStatus').textContent='Could not load catalogue. Check internet and retry.';
+  $('modalStatus').textContent='Catalogue unavailable. Check internet and retry.';
+  console.error('MarvelCDB catalogue load failed:',e);return false;
+ }
+}
+function searchList(q,target='left',live=false){
+ const host=target==='left'?$('results'):$('modalResults'),status=target==='left'?$('searchStatus'):$('modalStatus');
+ const query=normalizeSearch(q);
+ if(!query){host.innerHTML='';if(target==='left')host.classList.remove('open');status.textContent=catalog?`Catalogue ready · ${catalog.length.toLocaleString()} cards available`:'Loading Marvel Champions catalogue…';return}
+ if(!catalog){loadCatalog().then(ok=>{if(ok)searchList(q,target,live)});return}
+ let found=catalog.filter(c=>normalizeSearch(c.name).includes(query));
+ if(target==='modal'){
+  const wanted=modalTarget;
+  found=found.filter(c=>cardKind(c)===wanted);
+ }
+ found.sort((a,b)=>{const x=normalizeSearch(a.name),y=normalizeSearch(b.name);return (x===query?-1:y===query?1:x.startsWith(query)?-1:y.startsWith(query)?1:x.localeCompare(y))});
+ status.textContent=`${found.length} ${target==='modal'?(modalTarget==='villain'?'villain':modalTarget==='scheme'?'main scheme':'side scheme')+' matches':'matches'}${found.length>30?' · first 30 shown':''}`;
+ host.innerHTML='';
+ if(!found.length){host.innerHTML='<div class="small">No matching '+(target==='modal'?(modalTarget==='villain'?'villains':modalTarget==='scheme'?'main schemes':'side schemes'):'cards')+' found.</div>';if(target==='left'&&live)host.classList.add('open');return}
+ found.slice(0,30).forEach(c=>{
+  const b=document.createElement('button');b.className='result';b.type='button';const u=imgUrl(c);
+  const visual=document.createElement('span');visual.className='result-visual';renderCardVisual(visual,c,true);b.appendChild(visual);
+  const details=document.createElement('span');details.innerHTML='<strong></strong><small></small>';b.appendChild(details);
+  b.querySelector('strong').textContent=c.name||'Unknown';
+  b.querySelector('small').textContent=[c.type_code,cardStageDetail(c),c.pack_name].filter(Boolean).join(' · ');
+  b.onclick=()=>{if(target==='modal')assignGameCard(c);else{host.classList.remove('open');host.innerHTML='';openHistoryCard(c,false)}};
+  host.appendChild(b);
+ });
+ if(target==='left')host.classList.toggle('open',live);
+}
+function openHistoryCard(c,fullScreen=false){
+ const key=String(c.code||c.name);
+ historyCards=historyCards.filter(x=>String(x.code||x.name)!==key);
+ historyCards.unshift(c);
+ historyCards=historyCards.slice(0,40);
+ currentCard=c;
+ renderHistory();
+ $('previewName').textContent=c.name||'Card';
+ $('previewType').textContent=[c.type_code,c.pack_name,c.faction_code].filter(Boolean).join(' · ');
+ $('previewText').textContent=clean(c.text||c.flavor||'');
+ const u=imgUrl(c);
+ const preview=$('previewImage');setCardImage(preview,c);
+ let fallback=$('previewFallback');if(!fallback){fallback=document.createElement('div');fallback.id='previewFallback';preview.insertAdjacentElement('afterend',fallback)}
+ fallback.replaceChildren(customCardNode(c));fallback.hidden=!!u;
+ preview.onerror=()=>{preview.hidden=true;fallback.hidden=false};
+ if(fullScreen){$('cardPreviewBackdrop').style.display='grid';toast('Opened '+c.name)}
+}
+function renderHistory(){
+ const host=$('history');host.innerHTML='';
+ if(!historyCards.length){host.innerHTML='<div class="small">Cards you search will remain here.</div>';return}
+ historyCards.forEach(c=>{
+  const item=document.createElement('button');item.type='button';item.className='history-item';item.title='Click to enlarge card';item.style.cursor='zoom-in';item.onclick=()=>openHistoryCard(c,true);
+  const visual=document.createElement('div');visual.className='history-visual';renderCardVisual(visual,c);item.appendChild(visual);
+  const copy=document.createElement('span');copy.className='history-copy';
+  const name=document.createElement('strong');name.textContent=c.name||'Card';
+  const meta=document.createElement('small');meta.textContent=[c.type_code,c.pack_name].filter(Boolean).join(' · ');
+  copy.append(name,meta);item.appendChild(copy);host.appendChild(item);
+ });
+}
+function closeCardPreview(){$('cardPreviewBackdrop').style.display='none'}
+function openModal(target){
+ modalTarget=target;$('modalTitle').textContent=target==='villain'?'Choose main villain':target==='scheme'?'Choose main scheme':'Choose side scheme';
+ $('modalDescription').textContent='Search the Marvel Champions catalogue, then select the card to place it in the shared game area.';
+ $('modalQuery').value='';$('modalResults').innerHTML='';$('modalStatus').textContent=catalog?'Catalogue ready. Type to see matching '+(target==='villain'?'villains':target==='scheme'?'main schemes':'side schemes')+'.':'Catalogue loading automatically…';
+ $('modalBackdrop').style.display='grid';$('modalQuery').focus();
+}
+function assignGameCard(c){
+ const u=imgUrl(c),target=modalTarget;
+ if(target==='villain'){
+  window.currentVillainCard=c;
+  $('villainName').textContent=c.name;setCardImage($('villainImage'),c);$('villainEmpty').hidden=true;let vf=$('villainFallback');if(!vf){vf=document.createElement('div');vf.id='villainFallback';$('villainImage').insertAdjacentElement('afterend',vf)}vf.replaceChildren(customCardNode(c));vf.hidden=!!u;$('villainImage').onerror=()=>{ $('villainImage').hidden=true;vf.hidden=false };
+  const hp=Number(c.health)||30;game.villain=hp;renderGame();saveSharedState();
+ }else if(target==='scheme'){
+  window.currentMainSchemeCard=c;
+  $('schemeName').textContent=c.name;setCardImage($('schemeImage'),c);$('schemeEmpty').hidden=true;let sf=$('schemeFallback');if(!sf){sf=document.createElement('div');sf.id='schemeFallback';$('schemeImage').insertAdjacentElement('afterend',sf)}sf.replaceChildren(customCardNode(c));sf.hidden=!!u;$('schemeImage').onerror=()=>{ $('schemeImage').hidden=true;sf.hidden=false };game.scheme=0;renderGame();saveSharedState();
+ }else if(target==='side'){
+  sideSchemes.push({id:String(Date.now())+'-'+Math.random().toString(16).slice(2),card:c,threat:0});renderSideSchemes();saveSharedState();
+ }
+ $('modalBackdrop').style.display='none';toast(c.name+' added to shared game area');
+}
+function editNumber(el,getValue,onSave,opts={}){
+ if(el.dataset.editing==='1')return;
+ el.dataset.editing='1';const input=document.createElement('input');input.type='number';input.inputMode='numeric';input.className='value-editor';input.value=getValue();input.min=opts.min??0;if(opts.max!==undefined)input.max=opts.max;input.setAttribute('aria-label',opts.label||'Edit value');
+ const old=el.textContent;el.textContent='';el.appendChild(input);input.focus();input.select();
+ const finish=commit=>{if(el.dataset.editing!=='1')return;el.dataset.editing='0';const n=Number(input.value);if(commit&&input.value.trim()!==''&&Number.isFinite(n)){onSave(Math.max(opts.min??0,opts.max===undefined?n:Math.min(opts.max,n)));}else{el.textContent=old;}};
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();finish(true)}if(e.key==='Escape'){e.preventDefault();finish(false)}});input.addEventListener('blur',()=>finish(true));
+}
+function bindEditable(el,getValue,onSave,opts){el.onclick=e=>{e.stopPropagation();editNumber(el,getValue,onSave,opts)};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}}
+function ownPlayerRow(){
+ return authUser?.id ? playerRows.find(p=>String(p.user_id)===String(authUser.id))||null : null;
+}
+function teammatePlayerRow(){
+ return authUser?.id ? playerRows.find(p=>String(p.user_id)!==String(authUser.id))||null : null;
+}
+function currentOwnHealth(){
+ const me=ownPlayerRow();
+ return me?Number(me.health):Number(game.youHealth);
+}
+function setOwnHealth(value){
+ const next=Math.max(0,Number(value)||0);
+ game.youHealth=next;
+ const me=ownPlayerRow();
+ if(me)me.health=next;
+ renderGame();
+ saveOwnHealth(next);
+}
+function renderGame(){
+ const me=ownPlayerRow();
+ const teammate=teammatePlayerRow();
+ if(activeRoom){
+  if(me)game.youHealth=Number(me.health??game.youHealth);
+  if(teammate)game.friendHealth=Number(teammate.health??game.friendHealth);
+ }
+ $('youHealthSmall').textContent=game.youHealth;$('friendHealthSmall').textContent=game.friendHealth;
+ $('overlayHealth').textContent=(selectedFeed==='you'?game.youHealth:game.friendHealth)+' HP';
+ $('overlayHealthDown').hidden=selectedFeed!=='you';$('overlayHealthUp').hidden=selectedFeed!=='you';
+ $('villainValue').textContent=game.villain;$('schemeValue').textContent=game.scheme;
+ const yourName=me?.display_name||'YOU';
+ const friendName=teammate?.display_name||'TEAMMATE';
+ document.querySelector('.player-tile[data-player="you"] .player-top .you').textContent=yourName.toUpperCase();
+ $('friendConnection').textContent=teammate?'CONNECTED':'NOT CONNECTED';
+ const friendTop=document.querySelector('.player-tile[data-player="friend"] .player-top span:first-child');
+ if(friendTop)friendTop.textContent=friendName.toUpperCase();
+ bindEditable($('youHealthSmall'),()=>game.youHealth,n=>setOwnHealth(n),{label:'Your health'});
+ if(selectedFeed==='you')bindEditable($('overlayHealth'),()=>game.youHealth,n=>setOwnHealth(n),{label:'Your health'});
+ else{$('overlayHealth').onclick=null;$('overlayHealth').onkeydown=null;}
+ bindEditable($('villainValue'),()=>game.villain,n=>{game.villain=n;renderGame();saveSharedState()},{label:'Villain health'});
+ bindEditable($('schemeValue'),()=>game.scheme,n=>{game.scheme=n;renderGame();saveSharedState()},{label:'Main scheme threat'});
+}
+function renderSideSchemes(){
+ const host=$('sideSchemes');host.innerHTML='';$('sideCount').textContent=sideSchemes.length+' active';
+ if(!sideSchemes.length){host.innerHTML='<div class="small">No side schemes in play.</div>';return}
+ sideSchemes.forEach(s=>{
+  const e=document.createElement('div');e.className='side-entry';const u=imgUrl(s.card);
+  e.innerHTML=`<div class="game-card-main side-card-layout"><div class="side-card-visual"></div><div class="game-info"><div class="game-name"></div><div class="counter compact-counter"><span class="counter-label">THREAT</span><div class="counter-inline"><button aria-label="Decrease side scheme threat" data-d="-1">−</button><span class="counter-value editable-value" data-edit-side="${s.id}" role="button" tabindex="0" title="Tap to edit threat">${s.threat}</span><button aria-label="Increase side scheme threat" data-d="1">+</button></div></div><div class="game-actions"><button data-remove="1">Remove</button></div></div></div>`;
+  const visual=e.querySelector('.side-card-visual');renderCardVisual(visual,s.card);visual.style.cursor='zoom-in';visual.onclick=()=>openHistoryCard(s.card,true);e.querySelector('.game-name').textContent=s.card.name;
+  e.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{s.threat=Math.max(0,Number(s.threat)+Number(b.dataset.d));const value=e.querySelector('[data-edit-side]');if(value)value.textContent=s.threat;saveSharedState()});
+  bindEditable(e.querySelector('[data-edit-side]'),()=>s.threat,n=>{s.threat=n;renderSideSchemes();saveSharedState()},{label:'Side scheme threat'});
+  e.querySelector('[data-remove]').onclick=()=>{sideSchemes=sideSchemes.filter(x=>x.id!==s.id);renderSideSchemes();saveSharedState()};
+  host.appendChild(e);
+ });
+}
+function setFeed(which){
+ selectedFeed=which;document.querySelectorAll('.player-tile').forEach(t=>t.classList.toggle('selected',t.dataset.player===which));
+ const isYou=which==='you';$('mainFeedTitle').textContent=isYou?'PLAYER 1 · YOUR CAMERA':'PLAYER 2 · TEAMMATE CAMERA';renderHeroIdentity();
+ $('feedStatus').textContent=isYou?(localStream?'CAMERA LIVE':'CAMERA OFF'):'WAITING FOR CONNECTION';
+ const v=$('mainVideo');const stream=isYou?localStream:remoteStream;v.style.transform=`rotate(${feedRotation[which]||0}deg)`;if(stream){v.srcObject=stream;v.style.display='block';$('feedPlaceholder').hidden=true;$('feedStatus').textContent=isYou?'CAMERA LIVE':'TEAMMATE CAMERA LIVE'}
+ else{v.srcObject=null;v.style.display='none';$('feedPlaceholder').hidden=false;$('feedPlaceholder').innerHTML=isYou?'<div class="camera-icon">▣</div><strong>Your camera is off</strong><div class="small">Press Start my camera above.</div>':'<div class="camera-icon">▣</div><strong>Waiting for teammate camera</strong><div class="small">Both players should press Start camera.</div>';if(!isYou)$('feedStatus').textContent='WAITING FOR TEAMMATE'}
+ renderGame();
+}
+document.querySelectorAll('.player-tile').forEach(t=>t.onclick=()=>setFeed(t.dataset.player));
+document.querySelectorAll('[data-health]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.health!=='you')return;setOwnHealth(game.youHealth+Number(b.dataset.delta))});
+document.querySelectorAll('[data-counter]').forEach(b=>b.onclick=()=>{const k=b.dataset.counter;game[k]=Math.max(0,Number(game[k])+Number(b.dataset.delta));const value=$(k==='villain'?'villainValue':'schemeValue');if(value)value.textContent=game[k];saveSharedState()});
+$('startCamera').onclick=async()=>{try{localStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});$('localThumb').srcObject=localStream;$('localThumb').style.display='block';$('localThumbPlaceholder').hidden=true;$('stopCamera').disabled=false;if(selectedFeed==='you')setFeed('you');toast('Camera started');await announceCameraReady();}
+ catch(e){toast('Camera unavailable: '+e.message)}};
+$('stopCamera').onclick=()=>{if(cameraAnnounceTimer){clearInterval(cameraAnnounceTimer);cameraAnnounceTimer=null}if(localStream)localStream.getTracks().forEach(t=>t.stop());localStream=null;$('localThumb').srcObject=null;$('localThumb').style.display='none';$('localThumbPlaceholder').hidden=false;for(const id of [...peerConnections.keys()])closePeer(id,'closed');sendSignal({type:'camera-off'});if(selectedFeed==='you')setFeed('you');$('stopCamera').disabled=true;$('feedStatus').textContent='CAMERA OFF'};
+
+$('cameraMenuButton').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const menu=$('cameraMenu');menu.classList.toggle('open');$('cameraMenuButton').setAttribute('aria-expanded',menu.classList.contains('open')?'true':'false')});
+$('rotateCurrentFeed').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();feedRotation[selectedFeed]=(feedRotation[selectedFeed]+180)%360;$('mainVideo').style.transform=`rotate(${feedRotation[selectedFeed]}deg)`;$('cameraMenu').classList.remove('open');$('cameraMenuButton').setAttribute('aria-expanded','false')});
+$('resetCurrentFeed').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();feedRotation[selectedFeed]=0;$('mainVideo').style.transform='rotate(0deg)';$('cameraMenu').classList.remove('open');$('cameraMenuButton').setAttribute('aria-expanded','false')});
+document.addEventListener('click',e=>{if(!e.target.closest('.camera-menu-wrap')){$('cameraMenu').classList.remove('open');$('cameraMenuButton').setAttribute('aria-expanded','false')}});
+
+// Identity preview is hover-only: it appears while the pointer is over the identity area and closes on exit.
+$('heroIdentityChip').addEventListener('click',e=>{e.stopPropagation()});$('heroIdentityChip').addEventListener('mouseenter',()=>showIdentityPreview(localHeroIdentity));$('heroPairedChip').addEventListener('mouseenter',()=>showIdentityPreview(pairedIdentityCard(localHeroIdentity)));
+$('heroFlipButton').addEventListener('click',flipHeroIdentity);
+$('heroChangeButton').addEventListener('click',()=>{if(selectedFeed!=='you')return;$('feedIdentityArea').classList.remove('preview-open');localHeroIdentity=null;localIdentitySide='front';renderHeroIdentity();$('heroIdentityInput').hidden=false;$('heroIdentityChip').hidden=true;$('heroIdentityInput').focus()});
+$('bamButton').addEventListener('click',()=>triggerBam(null,true));
+$('heroIdentityInput').addEventListener('input',e=>{if(selectedFeed==='you')searchHeroIdentitySuggestions(e.currentTarget.value)});
+$('heroIdentityInput').addEventListener('focus',e=>{if(selectedFeed==='you'&&e.currentTarget.value.trim())searchHeroIdentitySuggestions(e.currentTarget.value)});
+$('heroIdentityInput').addEventListener('keydown',e=>{
+ if(e.key==='ArrowDown'&&heroIdentityMatches.length){e.preventDefault();heroIdentityActiveIndex=Math.min(heroIdentityActiveIndex+1,heroIdentityMatches.length-1);updateHeroIdentityActiveOption()}
+ else if(e.key==='ArrowUp'&&heroIdentityMatches.length){e.preventDefault();heroIdentityActiveIndex=Math.max(heroIdentityActiveIndex-1,0);updateHeroIdentityActiveOption()}
+ else if(e.key==='Enter'){e.preventDefault();if(selectedFeed!=='you'){toast('Only the player can change their own hero.');return}const card=heroIdentityMatches[heroIdentityActiveIndex>=0?heroIdentityActiveIndex:0];if(card)chooseHeroIdentity(card);else toast('Choose a hero or alter-ego identity from the suggestions.')}
+ else if(e.key==='Escape'){closeHeroIdentitySuggestions()}
+});
+$('heroIdentityInput').addEventListener('blur',()=>setTimeout(closeHeroIdentitySuggestions,140));
+document.addEventListener('click',e=>{if(!e.target.closest('#feedIdentityArea'))closeHeroIdentitySuggestions()});
+$('swapFeed').onclick=()=>setFeed(selectedFeed==='you'?'friend':'you');
+$('overlayHealthDown').onclick=()=>{if(selectedFeed==='you')setOwnHealth(game.youHealth-1)};
+$('overlayHealthUp').onclick=()=>{if(selectedFeed==='you')setOwnHealth(game.youHealth+1)};
+$('expandFeed').onclick=()=>{const el=$('mainFeed');if(el.requestFullscreen)el.requestFullscreen()};
+$('search').onclick=()=>searchList($('query').value,'left',true);$('query').addEventListener('input',e=>searchList(e.target.value,'left',true));$('query').addEventListener('focus',e=>{if(e.target.value.trim())searchList(e.target.value,'left',true)});$('query').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const first=$('results').querySelector('.result');if(first)first.click();else searchList($('query').value,'left',true)}if(e.key==='Escape')$('results').classList.remove('open')});document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))$('results').classList.remove('open')});
+$('setVillain').onclick=()=>openModal('villain');$('setMainScheme').onclick=()=>openModal('scheme');$('addSide').onclick=()=>openModal('side');
+$('modalSearch').onclick=()=>searchList($('modalQuery').value,'modal');$('modalQuery').addEventListener('input',e=>searchList(e.target.value,'modal'));$('modalQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const first=$('modalResults').querySelector('.result');if(first)first.click();else searchList($('modalQuery').value,'modal')}});
+$('villainImage').onclick=()=>{if($('villainImage').src)openHistoryCard(catalog?.find(c=>c.name===$('villainName').textContent)||{name:$('villainName').textContent,imagesrc:$('villainImage').src},true)};$('schemeImage').onclick=()=>{if($('schemeImage').src)openHistoryCard(catalog?.find(c=>c.name===$('schemeName').textContent)||{name:$('schemeName').textContent,imagesrc:$('schemeImage').src},true)};$('closeCardPreview').onclick=closeCardPreview;$('cardPreviewBackdrop').onclick=e=>{if(e.target===$('cardPreviewBackdrop'))closeCardPreview()};document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCardPreview();$('modalBackdrop').style.display='none'}});
+$('modalCancel').onclick=()=>{$('modalBackdrop').style.display='none'};$('modalBackdrop').onclick=e=>{if(e.target===$('modalBackdrop'))$('modalBackdrop').style.display='none'};
+
+// 0.37 player identity thumbnail and two-sided card preview.
+let localHeroIdentity=null,remoteHeroIdentity=null,localIdentitySide='front',remoteIdentitySide='front',heroIdentityMatches=[],heroIdentityActiveIndex=-1;
+function isIdentityCard(c){
+ const t=String(c?.type_code||c?.type||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+ return t==='hero'||t==='alter_ego'||t==='alterego'||t==='identity';
+}
+function pairedIdentityCard(card){
+ if(!card||!catalog)return null;
+ const linkedCode=card.linked_to_code||card.linked_card_code||card.linked_to||card.linked_card?.code;
+ if(linkedCode){const found=catalog.find(c=>String(c.code)===String(linkedCode));if(found&&isIdentityCard(found))return found}
+ const reverse=catalog.find(c=>isIdentityCard(c)&&String(c.linked_to_code||c.linked_card_code||c.linked_to||c.linked_card?.code||'')===String(card.code));
+ return reverse||null;
+}
+function cardImageNode(card,container,compact=false){
+ renderCardVisual(container,card,compact);
+}
+
+function showIdentityPreview(card){
+ const hover=$('heroCardHoverInner');if(!hover)return;
+ hover.replaceChildren();
+ if(card)renderCardVisual(hover,card,false);
+ if(card){const label=document.createElement('div');label.className='identity-pair-label';label.textContent=(String(card.type_code||'').toLowerCase()==='alter_ego'?'ALTER EGO · ':'HERO · ')+card.name;hover.appendChild(label)}
+}
+function renderHeroIdentity(){
+ const input=$('heroIdentityInput'),area=$('feedIdentityArea'),hover=$('heroCardHoverInner'),chip=$('heroIdentityChip'),pairedChip=$('heroPairedChip');
+ if(!input||!area||!hover||!chip||!pairedChip)return;
+ const isYou=selectedFeed==='you',card=isYou?localHeroIdentity:remoteHeroIdentity;
+ const paired=pairedIdentityCard(card);
+ input.hidden=!!card||!isYou;chip.hidden=!card&&!isYou;
+ chip.disabled=!isYou;$('heroChangeButton').hidden=!card||!isYou;
+ $('heroIdentityName').textContent=card?.name||'Choose identity';
+ $('heroIdentityThumb').replaceChildren();
+ if(card){const img=document.createElement('img');img.alt=card.name+' thumbnail';const urls=imgCandidates(card);if(urls.length){img.src=urls[0];img.onerror=()=>{$('heroIdentityThumb').textContent='✦'}}else $('heroIdentityThumb').textContent='✦';$('heroIdentityThumb').appendChild(img)}
+ else $('heroIdentityThumb').textContent='+';
+ pairedChip.hidden=!card||!paired;
+ $('heroPairedName').textContent=paired?.name||'';
+ const pairedThumb=$('heroPairedThumb');if(pairedThumb){pairedThumb.replaceChildren();if(paired){const pimg=document.createElement('img');pimg.alt=paired.name+' thumbnail';const pu=imgCandidates(paired);if(pu.length){pimg.src=pu[0];pimg.onerror=()=>{pairedThumb.textContent='✦'}}else pairedThumb.textContent='✦';pairedThumb.appendChild(pimg)}else pairedThumb.textContent='✦'}
+ showIdentityPreview(card);
+ area.classList.toggle('has-hero',!!card);
+}
+function closeHeroIdentitySuggestions(){const box=$('heroIdentitySuggestions');if(box)box.classList.remove('open');heroIdentityActiveIndex=-1}
+function renderHeroIdentitySuggestions(query){
+ const box=$('heroIdentitySuggestions');if(!box)return;
+ const q=normalizeSearch(query);box.replaceChildren();heroIdentityMatches=[];heroIdentityActiveIndex=-1;
+ if(!q){box.classList.remove('open');return}
+ const found=(catalog||[]).filter(c=>isIdentityCard(c)&&normalizeSearch(c.name).includes(q));
+ found.sort((a,b)=>{const an=normalizeSearch(a.name),bn=normalizeSearch(b.name);return(an===q?-1:bn===q?1:an.startsWith(q)?-1:bn.startsWith(q)?1:an.localeCompare(bn))});
+ heroIdentityMatches=found.slice(0,12);
+ if(!heroIdentityMatches.length){const empty=document.createElement('div');empty.className='hero-identity-empty';empty.textContent='No matching hero or alter-ego identity cards.';box.appendChild(empty);box.classList.add('open');return}
+ heroIdentityMatches.forEach((card,index)=>{
+  const button=document.createElement('button');button.type='button';button.className='hero-identity-option';button.setAttribute('role','option');
+  const visual=document.createElement('span');visual.className='hero-identity-option-visual';renderCardVisual(visual,card,true);
+  const copy=document.createElement('span');copy.className='hero-identity-option-copy';
+  const name=document.createElement('strong');name.textContent=card.name||'Unknown identity';
+  const type=document.createElement('small');type.textContent=[String(card.type_code||'').replace('_',' '),card.pack_name].filter(Boolean).join(' · ');
+  copy.append(name,type);button.append(visual,copy);button.addEventListener('mousedown',e=>e.preventDefault());button.addEventListener('click',()=>chooseHeroIdentity(card));
+  button.addEventListener('mouseenter',()=>{heroIdentityActiveIndex=index;updateHeroIdentityActiveOption()});box.appendChild(button);
+ });
+ box.classList.add('open');
+}
+function updateHeroIdentityActiveOption(){const box=$('heroIdentitySuggestions');if(!box)return;[...box.querySelectorAll('.hero-identity-option')].forEach((el,i)=>el.classList.toggle('active',i===heroIdentityActiveIndex))}
+async function chooseHeroIdentity(card){
+ if(!card||!isIdentityCard(card))return;
+ localHeroIdentity=card;localIdentitySide='front';closeHeroIdentitySuggestions();renderHeroIdentity();
+ if(activeRoom){const result=await sendSignal({type:'hero-identity',card,side:localIdentitySide});if(result.status!=='ok')toast('Identity saved locally; teammate sync is not connected yet.')}
+}
+async function searchHeroIdentitySuggestions(query){
+ const value=String(query||'').trim();if(!value){closeHeroIdentitySuggestions();return}
+ if(!catalog){const ok=await loadCatalog();if(!ok)return}
+ renderHeroIdentitySuggestions(value);
+}
+function flipHeroIdentity(){
+ if(!localHeroIdentity||!pairedIdentityCard(localHeroIdentity))return;
+ localIdentitySide=localIdentitySide==='front'?'back':'front';renderHeroIdentity();
+ if(activeRoom)sendSignal({type:'hero-identity',card:localHeroIdentity,side:localIdentitySide});
+}
+
+// BAM! synchronized comic impact. Each client plays the same visual locally.
+const bamWords=['BAM!','POW!','WHAM!','ZAP!','SMASH!','KAPOW!','THWIP!','KER-POW!'];
+const comicQuotes=[
+ ['“With great power comes great responsibility.”','UNCLE BEN · SPIDER-MAN'],
+ ['“I can do this all day.”','STEVE ROGERS · CAPTAIN AMERICA'],
+ ['“The truth is, I am Iron Man.”','TONY STARK · IRON MAN'],
+ ['“Avengers… assemble!”','STEVE ROGERS · AVENGERS: ENDGAME'],
+ ['“That’s my secret, Cap. I’m always angry.”','BRUCE BANNER · THE AVENGERS'],
+ ['“I don’t like bullies. I don’t care where they’re from.”','STEVE ROGERS · CAPTAIN AMERICA'],
+ ['“If you’re nothing without this suit, then you shouldn’t have it.”','TONY STARK · SPIDER-MAN: HOMECOMING'],
+ ['“I’d rather be a good man than a great king.”','THOR · THOR: THE DARK WORLD'],
+ ['“We are Groot.”','GROOT · GUARDIANS OF THE GALAXY'],
+ ['“On your left.”','SAM WILSON · CAPTAIN AMERICA: THE WINTER SOLDIER'],
+ ['“I am inevitable.”','THANOS · AVENGERS: ENDGAME'],
+ ['“I am… Steve Rogers.”','STEVE ROGERS · AVENGERS: INFINITY WAR'],
+ ['“No, you move.”','STEVE ROGERS · MARVEL COMICS: CIVIL WAR'],
+ ['“I have nothing to prove to you.”','CAROL DANVERS · CAPTAIN MARVEL'],
+ ['“I choose to run toward my problems and not away from them.”','THOR · THOR: RAGNAROK'],
+ ['“What is grief, if not love persevering?”','VISION · WANDAVISION'],
+ ['“We never lose our demons. We only learn to live above them.”','THE ANCIENT ONE · DOCTOR STRANGE'],
+ ['“The world needs heroes.”','MARVEL UNIVERSE']
+];
+
+let lastComicQuoteIndex=-1;
+function showRandomComicQuote(){
+ let next=Math.floor(Math.random()*comicQuotes.length);
+ if(comicQuotes.length>1)while(next===lastComicQuoteIndex)next=Math.floor(Math.random()*comicQuotes.length);
+ lastComicQuoteIndex=next;
+ const quote=comicQuotes[next];
+ if($('comicQuoteText'))$('comicQuoteText').textContent=quote[0];
+ if($('comicQuoteCredit'))$('comicQuoteCredit').textContent=quote[1];
+}
+$('quoteNext')?.addEventListener('click',showRandomComicQuote);
+showRandomComicQuote();
+
+let bamTimer=null;
+function triggerBam(word,send=true,artworkIndex=null){
+ const overlay=$('bamOverlay'),art=$('bamArtwork');if(!overlay||!art)return;
+ const index=Number.isInteger(artworkIndex)?Math.max(0,Math.min(9,artworkIndex)):Math.floor(Math.random()*10);
+ art.src='assets/bam-impact-'+String(index+1).padStart(2,'0')+'.png';
+ overlay.classList.remove('active');void overlay.offsetWidth;overlay.classList.add('active');
+ clearTimeout(bamTimer);bamTimer=setTimeout(()=>overlay.classList.remove('active'),950);
+ if(send&&activeRoom)sendSignal({type:'bam',artworkIndex:index});
+}
+
+// --- SUPABASE MULTIPLAYER ---
+function setRoomMessage(message,status){
+ $('roomHelp').textContent=message;
+ if(status)$('connectionStatus').textContent=status;
+}
+async function ensureSignedIn(){
+ if(!supabaseClient)throw new Error('Supabase client library did not load. Check your internet connection.');
+ const {data:{session},error}=await supabaseClient.auth.getSession();
+ if(error)throw error;
+ if(session?.user){authUser=session.user;return authUser}
+ const {data,error:signInError}=await supabaseClient.auth.signInAnonymously();
+ if(signInError)throw signInError;
+ authUser=data.user;
+ return authUser;
+}
+function applyCardToArea(kind,card){
+ if(kind==='villain'){
+  $('villainName').textContent=card?.name||'No villain selected';
+  $('villainEmpty').hidden=!!card;
+  const img=$('villainImage');const fallback=document.getElementById('villainFallback');
+  if(card){setCardImage(img,card);let box=fallback;if(!box){box=document.createElement('div');box.id='villainFallback';img.insertAdjacentElement('afterend',box)}box.replaceChildren(customCardNode(card));box.hidden=!!imgUrl(card);img.onerror=()=>{img.hidden=true;box.hidden=false}}
+  else{img.hidden=true;if(fallback)fallback.hidden=true}
+ }
+ if(kind==='scheme'){
+  $('schemeName').textContent=card?.name||'No main scheme selected';
+  $('schemeEmpty').hidden=!!card;
+  const img=$('schemeImage');const fallback=document.getElementById('schemeFallback');
+  if(card){setCardImage(img,card);let box=fallback;if(!box){box=document.createElement('div');box.id='schemeFallback';img.insertAdjacentElement('afterend',box)}box.replaceChildren(customCardNode(card));box.hidden=!!imgUrl(card);img.onerror=()=>{img.hidden=true;box.hidden=false}}
+  else{img.hidden=true;if(fallback)fallback.hidden=true}
+ }
+}
+function applySharedState(row){
+ if(!row)return;
+ const incomingAt=Date.parse(row.updated_at||'')||0;
+ if(incomingAt && incomingAt<sharedLocalWriteAt)return;
+ if((sharedSaveRequested||sharedSaveRunning) && incomingAt<sharedLocalWriteAt)return;
+ if(incomingAt && incomingAt<(Date.parse(lastSharedUpdatedAt||'')||0))return;
+ if(row.updated_at)lastSharedUpdatedAt=row.updated_at;
+ window.currentVillainCard=row.villain_card||null;
+ window.currentMainSchemeCard=row.main_scheme||null;
+ remoteApplying=true;
+ game.villain=Number(row.villain_health??30);
+ game.scheme=Number(row.main_scheme_threat??0);
+ applyCardToArea('villain',row.villain_card);
+ applyCardToArea('scheme',row.main_scheme);
+ sideSchemes=Array.isArray(row.side_schemes)?row.side_schemes:[];
+ renderGame();renderSideSchemes();
+ remoteApplying=false;
+}
+async function loadRoomState(){
+ const [{data:state,error:stateError},{data:players,error:playersError}]=await Promise.all([
+  supabaseClient.from('game_state').select('*').eq('room_id',activeRoom.id).single(),
+  supabaseClient.from('game_players').select('*').eq('room_id',activeRoom.id).order('joined_at',{ascending:true})
+ ]);
+ if(stateError)throw stateError;if(playersError)throw playersError;
+ playerRows=players||[];
+ applySharedState(state);
+ renderGame();
+}
+async function pollRoomState(){
+ if(!activeRoom||!authUser)return;
+ try{
+  const [{data:state,error:stateError},{data:players,error:playersError}]=await Promise.all([
+   supabaseClient.from('game_state').select('*').eq('room_id',activeRoom.id).single(),
+   supabaseClient.from('game_players').select('*').eq('room_id',activeRoom.id).order('joined_at',{ascending:true})
+  ]);
+  if(stateError)throw stateError;
+  if(playersError)throw playersError;
+  playerRows=players||[];
+  if(state && state.updated_at!==lastSharedUpdatedAt)applySharedState(state);
+  else if(!healthSaveRequested&&!healthSaveRunning)renderGame();
+ }catch(e){console.warn('Room sync check failed:',e)}
+}
+async function saveOwnHealth(value){
+ if(remoteApplying||!activeRoom||!authUser)return;
+ healthLocalWriteAt=Date.now();
+ healthSaveRequested={value:Number(value),roomId:activeRoom.id,userId:authUser.id};
+ clearTimeout(healthSaveTimer);
+ healthSaveTimer=setTimeout(processHealthSaveQueue,45);
+}
+async function processHealthSaveQueue(){
+ if(healthSaveRunning||!healthSaveRequested)return;
+ healthSaveRunning=true;
+ try{
+  while(healthSaveRequested){
+   const job=healthSaveRequested;healthSaveRequested=null;
+   const {data,error}=await supabaseClient.from('game_players')
+    .update({health:job.value})
+    .eq('room_id',job.roomId)
+    .eq('user_id',job.userId)
+    .select('user_id,health')
+    .maybeSingle();
+   if(error){console.error(error);setRoomMessage('Could not save your health: '+error.message,'SYNC ERROR');continue}
+   if(!data){
+    setRoomMessage('Your player record was not found in this room. Leave and rejoin the room to refresh your player identity.','PLAYER RECORD MISSING');
+    continue;
+   }
+   const row=playerRows.find(p=>String(p.user_id)===String(job.userId));
+   if(row)row.health=Number(data.health);
+   // Do not rerender here: a late response must never overwrite a newer optimistic click.
+  }
+ }finally{
+  healthSaveRunning=false;
+  if(healthSaveRequested)processHealthSaveQueue();
+ }
+}
+async function saveSharedState(){
+ if(remoteApplying||!activeRoom||!authUser)return;
+ sharedLocalWriteAt=Date.now();
+ sharedSaveRequested=true;
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(processSharedSaveQueue,45);
+}
+async function processSharedSaveQueue(){
+ if(sharedSaveRunning||!sharedSaveRequested)return;
+ sharedSaveRunning=true;
+ try{
+  while(sharedSaveRequested){
+   sharedSaveRequested=false;
+   const roomId=activeRoom?.id;
+   const userId=authUser?.id;
+   if(!roomId||!userId)break;
+   const payload={
+    villain_card:window.currentVillainCard||null,
+    villain_health:Number(game.villain),
+    main_scheme:window.currentMainSchemeCard||null,
+    main_scheme_threat:Number(game.scheme),
+    side_schemes:sideSchemes,
+    updated_by:userId,
+    updated_at:new Date().toISOString()
+   };
+   const {error}=await supabaseClient.from('game_state').update(payload).eq('room_id',roomId);
+   if(error){console.error(error);setRoomMessage('Could not sync game state: '+error.message,'SYNC ERROR')}
+  }
+ }finally{
+  sharedSaveRunning=false;
+  if(sharedSaveRequested)processSharedSaveQueue();
+ }
+}
+// --- WEBRTC CAMERA STREAMING (two-player peer-to-peer) ---
+const rtcConfig={
+ iceServers:[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'}
+ ],
+ bundlePolicy:'max-bundle',
+ rtcpMuxPolicy:'require'
+};
+let cameraSignalingReady=false;
+const cameraPeerState=new Map();
+function cameraStatus(text){const el=$('friendConnection');if(el)el.textContent=text;}
+async function sendSignal(payload,to=null){
+ if(!roomSubscription||!authUser||!cameraSignalingReady)return {status:'NOT_READY'};
+ const message={...payload,from:String(authUser.id),to:to?String(to):null,room:String(activeRoom?.id||''),sentAt:Date.now(),messageId:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random())};
+ try{
+  const result=await roomSubscription.send({type:'broadcast',event:'rtc-signal',payload:message});
+  if(result!=='ok')console.warn('Camera signaling was not acknowledged:',payload.type,result);
+  return {status:result};
+ }catch(error){console.error('Camera signaling failed:',payload.type,error);return {status:'ERROR',error};}
+}
+function remotePlayerIds(){return playerRows.map(p=>String(p.user_id)).filter(id=>id!==String(authUser?.id));}
+function setRemoteVideo(stream){
+ remoteStream=stream;
+ const thumb=$('friendVideo');thumb.muted=true;thumb.autoplay=true;thumb.playsInline=true;thumb.srcObject=stream;thumb.style.display='block';$('friendThumbPlaceholder').hidden=true;
+ thumb.play().catch(e=>console.warn('Remote thumbnail playback blocked',e));
+ cameraStatus('CAMERA LIVE');
+ if(selectedFeed==='friend'){const v=$('mainVideo');v.muted=true;v.autoplay=true;v.playsInline=true;v.srcObject=stream;v.style.display='block';$('feedPlaceholder').hidden=true;$('feedStatus').textContent='TEAMMATE CAMERA LIVE';v.play().catch(e=>console.warn('Remote main playback blocked',e));}
+}
+function closePeer(peerId,reason='closed'){
+ const pc=peerConnections.get(String(peerId));
+ if(pc){pc.ontrack=null;pc.onicecandidate=null;pc.onconnectionstatechange=null;pc.close();peerConnections.delete(String(peerId));}
+ pendingIceCandidates.delete(String(peerId));cameraPeerState.delete(String(peerId));
+ if(peerConnections.size===0){remoteStream=null;$('friendVideo').srcObject=null;$('friendVideo').style.display='none';$('friendThumbPlaceholder').hidden=false;if(selectedFeed==='friend')setFeed('friend');cameraStatus(reason==='failed'?'CONNECTION FAILED':'WAITING FOR TEAMMATE');}
+}
+function queueIce(peerId,candidate){
+ const id=String(peerId),queued=pendingIceCandidates.get(id)||[];
+ if(queued.length<100)queued.push(candidate);
+ pendingIceCandidates.set(id,queued);
+}
+async function flushPendingIce(peerId,pc){
+ const id=String(peerId),queued=pendingIceCandidates.get(id)||[];
+ if(!pc.remoteDescription||!queued.length)return;
+ pendingIceCandidates.delete(id);
+ for(const candidate of queued){try{await pc.addIceCandidate(new RTCIceCandidate(candidate));}catch(e){console.warn('Could not add queued ICE candidate',e);}}
+}
+function attachLocalTracks(pc){
+ if(!localStream||!pc)return;
+ for(const track of localStream.getTracks()){
+  const sender=pc.getSenders().find(item=>item.track&&item.track.kind===track.kind);
+  if(sender){if(sender.track!==track)sender.replaceTrack(track).catch(e=>console.warn('Could not replace local camera track',e));}
+  else pc.addTrack(track,localStream);
+ }
+}
+function makePeer(peerId){
+ const id=String(peerId);let pc=peerConnections.get(id);if(pc)return pc;
+ pc=new RTCPeerConnection(rtcConfig);peerConnections.set(id,pc);cameraPeerState.set(id,{createdAt:Date.now(),makingOffer:false});
+ pc.onicecandidate=e=>{if(e.candidate)sendSignal({type:'ice',candidate:e.candidate},id);};
+ pc.ontrack=e=>{const stream=e.streams?.[0]||new MediaStream([e.track]);setRemoteVideo(stream);};
+ pc.oniceconnectionstatechange=()=>{console.info('Camera ICE state',id,pc.iceConnectionState);if(pc.iceConnectionState==='checking')cameraStatus('CONNECTING');if(pc.iceConnectionState==='connected'||pc.iceConnectionState==='completed')cameraStatus('CAMERA LIVE');if(pc.iceConnectionState==='failed')cameraStatus('ICE FAILED · NETWORK MAY NEED TURN');};
+ pc.onconnectionstatechange=()=>{console.info('Camera connection',id,pc.connectionState);if(pc.connectionState==='connected')cameraStatus('CAMERA LIVE');else if(pc.connectionState==='connecting')cameraStatus('CONNECTING');else if(pc.connectionState==='disconnected')cameraStatus('RECONNECTING');else if(pc.connectionState==='failed'){cameraStatus('CONNECTION FAILED');closePeer(id,'failed');}};
+ attachLocalTracks(pc);
+ return pc;
+}
+// A single deterministic offerer prevents glare: the lexicographically lower user ID offers.
+async function initiatePeer(peerId){
+ const id=String(peerId);
+ if(!localStream||!authUser||String(authUser.id)>=id||!cameraSignalingReady)return;
+ let pc=makePeer(id);
+ if(pc.connectionState==='connected'||pc.connectionState==='connecting'||cameraPeerState.get(id)?.makingOffer)return;
+ // A lost offer/answer must not leave the peer stuck in have-local-offer forever.
+ const state=cameraPeerState.get(id)||{};
+ if(pc.signalingState!=='stable'||pc.remoteDescription){
+  if(state.offerSentAt&&Date.now()-state.offerSentAt<9000)return;
+  closePeer(id,'retry');
+  pc=makePeer(id);
+ }
+ state.makingOffer=true;cameraPeerState.set(id,state);
+ try{
+  const offer=await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  const sent=await sendSignal({type:'offer',description:pc.localDescription},id);
+  state.offerSentAt=Date.now();
+  if(sent.status!=='ok')console.warn('Offer could not be delivered to teammate',sent);
+ }catch(e){console.error('Could not create/send camera offer',e);cameraStatus('SIGNALING ERROR');}
+ finally{state.makingOffer=false;}
+}
+async function announceCameraReady(){
+ if(!activeRoom||!roomSubscription||!localStream||!cameraSignalingReady)return;
+ await sendSignal({type:'camera-ready'});
+ for(const id of remotePlayerIds()){const existing=peerConnections.get(id);if(existing)attachLocalTracks(existing);await initiatePeer(id);}
+ if(!cameraAnnounceTimer)cameraAnnounceTimer=setInterval(()=>{if(localStream&&roomSubscription)announceCameraReady();},5000);
+}
+async function handleRtcSignal(message){
+ const data=message?.payload;
+ if(!data||!authUser||String(data.from)===String(authUser.id)||(data.to&&String(data.to)!==String(authUser.id)))return;
+ if(data.room&&String(data.room)!==String(activeRoom?.id||''))return;
+ const peerId=String(data.from);
+ try{
+  if(data.type==='hero-identity'){remoteHeroIdentity=data.card||null;remoteIdentitySide=data.side||'front';renderHeroIdentity();return}
+  if(data.type==='bam'){triggerBam(null,false,data.artworkIndex);return}
+  if(data.type==='camera-ready'){cameraStatus(localStream?'NEGOTIATING VIDEO':'TEAMMATE CAMERA READY');if(localStream&&String(authUser.id)<peerId)await initiatePeer(peerId);return;}
+  if(data.type==='camera-off'){closePeer(peerId,'closed');return;}
+  if(data.type==='ice'&&data.candidate){
+   const pc=peerConnections.get(peerId);
+   if(pc?.remoteDescription){try{await pc.addIceCandidate(new RTCIceCandidate(data.candidate));}catch(e){console.warn('Could not add ICE candidate; queueing for retry',e);queueIce(peerId,data.candidate);}}
+   else queueIce(peerId,data.candidate);
+   return;
+  }
+  if(data.type==='offer'){
+   let pc=makePeer(peerId);
+   // In the unlikely event of a stale competing offer, rebuild as the non-offering peer.
+   if(pc.signalingState!=='stable'){closePeer(peerId);pc=makePeer(peerId);}
+   await pc.setRemoteDescription(new RTCSessionDescription(data.description));
+   await flushPendingIce(peerId,pc);
+   if(localStream)for(const track of localStream.getTracks())if(!pc.getSenders().some(sender=>sender.track===track))pc.addTrack(track,localStream);
+   const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+   await sendSignal({type:'answer',description:pc.localDescription},peerId);
+   return;
+  }
+  if(data.type==='answer'){
+   const pc=peerConnections.get(peerId);if(!pc)return;
+   if(pc.signalingState!=='have-local-offer')return;
+   await pc.setRemoteDescription(new RTCSessionDescription(data.description));
+   const peerState=cameraPeerState.get(peerId);if(peerState)peerState.offerSentAt=0;
+   await flushPendingIce(peerId,pc);
+  }
+ }catch(e){console.error('WebRTC signaling error from',peerId,data.type,e);cameraStatus('SIGNALING ERROR');}
+}
+async function connectRoom(roomId,roomCode){
+ if(syncPollTimer){clearInterval(syncPollTimer);syncPollTimer=null}
+ lastSharedUpdatedAt=null;
+ activeRoom={id:roomId,code:roomCode};
+ $('activeRoomCode').textContent='ROOM '+roomCode;
+ $('roomCodeInput').value=roomCode;
+ setRoomMessage('Room connected. Share this code with your teammate.','CONNECTED');
+ await loadRoomState();
+ if(roomSubscription)await supabaseClient.removeChannel(roomSubscription);
+ cameraSignalingReady=false;
+ roomSubscription=supabaseClient.channel('marvel-room-'+roomId,{config:{broadcast:{self:false,ack:true}}})
+  .on('postgres_changes',{event:'*',schema:'public',table:'game_state',filter:'room_id=eq.'+roomId},payload=>{
+   if(payload.new)applySharedState(payload.new);
+  })
+  .on('postgres_changes',{event:'*',schema:'public',table:'game_players',filter:'room_id=eq.'+roomId},async payload=>{
+   const {data,error}=await supabaseClient.from('game_players').select('*').eq('room_id',roomId).order('joined_at',{ascending:true});
+   if(!error){playerRows=data||[];if(!healthSaveRequested&&!healthSaveRunning)renderGame();if(localStream)announceCameraReady()}
+  })
+  .on('broadcast',{event:'rtc-signal'},({payload})=>handleRtcSignal({payload}))
+  .subscribe(status=>{
+   if(status==='SUBSCRIBED'){cameraSignalingReady=true;setRoomMessage('Live synchronization is connected.','LIVE');cameraStatus('WAITING FOR TEAMMATE');sendSignal({type:'hero-identity',card:localHeroIdentity,side:localIdentitySide});if(localStream)announceCameraReady();}
+   if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){cameraSignalingReady=false;cameraStatus('SIGNALING OFFLINE');setRoomMessage('Realtime connection problem. Backup sync is checking the room.','SYNC CHECK');}
+  });
+ // Realtime is the primary path; this lightweight poll is a fallback so a missed
+ // subscription event cannot leave either browser showing stale health or cards.
+ syncPollTimer=setInterval(pollRoomState,1200);
+}
+$('createRoom').onclick=async()=>{
+ const name=$('playerName').value.trim();
+ if(!name){setRoomMessage('Enter your player name first.','NAME REQUIRED');$('playerName').focus();return}
+ $('createRoom').disabled=true;
+ try{
+  await ensureSignedIn();
+  const {data,error}=await supabaseClient.rpc('create_game_room',{p_display_name:name});
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  await connectRoom(result.room_id,result.room_code);
+ }catch(e){console.error(e);setRoomMessage(e.message||'Could not create room.','ERROR')}
+ finally{$('createRoom').disabled=false}
+};
+$('joinRoom').onclick=async()=>{
+ const name=$('playerName').value.trim(),code=$('roomCodeInput').value.trim().toUpperCase();
+ if(!name||!code){setRoomMessage('Enter your player name and the room code.','DETAILS REQUIRED');return}
+ $('joinRoom').disabled=true;
+ try{
+  await ensureSignedIn();
+  const {data,error}=await supabaseClient.rpc('join_game_room',{p_room_code:code,p_display_name:name});
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  await connectRoom(result.room_id,result.room_code);
+ }catch(e){console.error(e);setRoomMessage(e.message||'Could not join room.','ERROR')}
+ finally{$('joinRoom').disabled=false}
+};
+if(supabaseClient){
+ supabaseClient.auth.getSession().then(({data})=>{if(data?.session?.user)authUser=data.session.user});
+}else setRoomMessage('Supabase library unavailable. Internet connection required.','OFFLINE');
+
+
+// 0.32 compact hometown weather: Open-Meteo public forecast API (no key required).
+const hometownWeather=[
+ {key:'Bealeton',lat:38.57,lon:-77.76},
+ {key:'StPete',lat:27.77,lon:-82.64}
+];
+function weatherDescription(code){
+ if(code===0)return ['☀','Clear'];
+ if(code===1)return ['◐','Mostly clear'];
+ if(code===2)return ['⛅','Partly cloudy'];
+ if(code===3)return ['☁','Cloudy'];
+ if([45,48].includes(code))return ['〰','Fog'];
+ if([51,53,55,56,57].includes(code))return ['☂','Drizzle'];
+ if([61,63,65,66,67,80,81,82].includes(code))return ['☂','Rain'];
+ if([71,73,75,77,85,86].includes(code))return ['❄','Snow'];
+ if([ ಮು95,96,99].includes(code))return ['⚡','Storm'];
+ return ['◌','Conditions'];
+}
+async function loadHometownWeather(place){
+ const root=document.getElementById('weather'+place.key),temp=document.getElementById('weatherTemp'+place.key),icon=document.getElementById('weatherIcon'+place.key);
+ try{
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=auto&forecast_days=1`;
+  const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('Weather unavailable');
+  const data=await response.json(),current=data.current,daily=data.daily;
+  const [symbol,condition]=weatherDescription(current.weather_code);
+  const now=Math.round(current.temperature_2m),high=Math.round(daily.temperature_2m_max[0]),low=Math.round(daily.temperature_2m_min[0]);
+  icon.textContent=symbol;temp.innerHTML=`${now}° <small title="${condition}; high ${high}°, low ${low}°">H:${high}° L:${low}°</small>`;
+  root.title=`${place.key==='Bealeton'?'Bealeton, Virginia':'St. Petersburg, Florida'} · ${condition} · ${now}°F · High ${high}° / Low ${low}°`;
+  root.setAttribute('aria-busy','false');
+ }catch(error){icon.textContent='—';temp.innerHTML='--° <small>Unavailable</small>';root.title='Weather currently unavailable';root.setAttribute('aria-busy','false');console.warn('Hometown weather could not be loaded:',error)}
+}
+function refreshHometownWeather(){hometownWeather.forEach(loadHometownWeather)}
+refreshHometownWeather();setInterval(refreshHometownWeather,15*60*1000);
+
+setFeed('you');renderGame();renderSideSchemes();loadCatalog();
+</script>
+</body></html>
