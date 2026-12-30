@@ -871,7 +871,7 @@ let bamTimer=null;
 function triggerBam(word,send=true,artworkIndex=null){
  const overlay=$('bamOverlay'),art=$('bamArtwork');if(!overlay||!art)return;
  const index=Number.isInteger(artworkIndex)?Math.max(0,Math.min(9,artworkIndex)):Math.floor(Math.random()*10);
- art.src='assets/bam-impact-'+String(index+1).padStart(2,'0')+'.png';
+ art.src='bam-impact-'+String(index+1).padStart(2,'0')+'.png';
  overlay.classList.remove('active');void overlay.offsetWidth;overlay.classList.add('active');
  clearTimeout(bamTimer);bamTimer=setTimeout(()=>overlay.classList.remove('active'),950);
  if(send&&activeRoom)sendSignal({type:'bam',artworkIndex:index});
